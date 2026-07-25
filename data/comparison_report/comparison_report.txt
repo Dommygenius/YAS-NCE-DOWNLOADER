@@ -1,0 +1,109 @@
+================================================================================
+ORIGINAL vs AUTOMATED IMPORT — COMPARISON REPORT
+================================================================================
+
+--- 1. ROW COUNTS ---
+Original rows:     900
+Automated rows:    1872
+Difference:        972
+
+--- 2. SCHEMA ---
+Common columns:    10
+Only in Original:  ['Integrated trunk office direction', 'NE Name', 'Start']
+Only in Automated: ['Cong (%)', 'Incoming Trunk Availability Rate (%)', 'Object Name', 'Outgoing Overflow Ratio (%)', 'Result', 'Traffic (%)', 'Traffic (Erl)', 'UTIL (%)']
+
+--- 3. KEY COLUMNS & TYPES ---
+  Original  'Incoming Answer Rate (%)': float64
+  Automated 'Incoming Answer Rate (%)': float64
+  Original  'Outgoing Answer Rate (%)': float64
+  Automated 'Outgoing Answer Rate (%)': float64
+  Original  'Incoming Call Completion Rate (%)': float64
+  Automated 'Incoming Call Completion Rate (%)': float64
+  Original  'Outgoing Call Completion Rate (%)': float64
+  Automated 'Outgoing Call Completion Rate (%)': float64
+  Original  'Incoming Seizure Traffic (Erl)': float64
+  Automated 'Incoming Seizure Traffic (Erl)': float64
+  Original  'Outgoing Seizure Traffic (Erl)': float64
+  Automated 'Outgoing Seizure Traffic (Erl)': float64
+
+--- 4. DATE & TIME COVERAGE ---
+Distinct (date, time) in Original:  15
+Distinct (date, time) in Automated: 13
+Only in Original (missing from import): 2
+  Examples: ['2026-01-29 13:00:00', '2026-01-29 14:00:00']
+Only in Automated (extra in import):   0
+
+--- 4b. OBJECT COUNTS PER (DATE, TIME) ---
+Original  objects per slot: min=60, max=60, mean=60.0
+Automated objects per slot: min=144, max=144, mean=144.0
+  2026-01-29|00:00:00: Original=60, Automated=144
+  2026-01-29|01:00:00: Original=60, Automated=144
+  2026-01-29|02:00:00: Original=60, Automated=144
+  2026-01-29|03:00:00: Original=60, Automated=144
+  2026-01-29|04:00:00: Original=60, Automated=144
+  2026-01-29|05:00:00: Original=60, Automated=144
+  2026-01-29|06:00:00: Original=60, Automated=144
+  2026-01-29|07:00:00: Original=60, Automated=144
+  2026-01-29|08:00:00: Original=60, Automated=144
+  2026-01-29|09:00:00: Original=60, Automated=144
+  2026-01-29|10:00:00: Original=60, Automated=144
+  2026-01-29|11:00:00: Original=60, Automated=144
+  2026-01-29|12:00:00: Original=60, Automated=144
+  2026-01-29|13:00:00: Original=60, Automated=0
+  2026-01-29|14:00:00: Original=60, Automated=0
+
+--- 4c. SHARE OF ROWS WITH IAR 0 OR NEAR-ZERO (<1%) ---
+  Original: 435 / 900 = 48.3% rows with IAR < 1%
+  Automated: 1555 / 1872 = 83.1% rows with IAR < 1%
+
+--- 5. DUPLICATES ---
+Original: 0 (date, time, object) keys with duplicates; total duplicate rows: 0
+Automated: 0 (date, time, object) keys with duplicates; total duplicate rows: 0
+
+--- 6. INCOMING ANSWER RATE (%) — AGGREGATE BY (DATE, TIME) ---
+Time slots only in Original (missing from import): 2
+Time slots only in Automated (extra):               0
+Time slots in both:                                13
+Slots with |Incoming Answer Rate diff| > 0.5%: 13
+
+Top discrepancies (Original vs Automated mean IAR):
+  2026-01-29|10:00:00  orig=26.93%  auto=8.42%  diff=-18.51%
+  2026-01-29|12:00:00  orig=27.03%  auto=9.12%  diff=-17.91%
+  2026-01-29|08:00:00  orig=25.56%  auto=7.87%  diff=-17.69%
+  2026-01-29|09:00:00  orig=24.85%  auto=8.16%  diff=-16.69%
+  2026-01-29|11:00:00  orig=24.80%  auto=8.19%  diff=-16.61%
+  2026-01-29|07:00:00  orig=22.71%  auto=7.40%  diff=-15.31%
+  2026-01-29|06:00:00  orig=21.12%  auto=6.72%  diff=-14.40%
+  2026-01-29|03:00:00  orig=20.87%  auto=6.91%  diff=-13.97%
+  2026-01-29|05:00:00  orig=19.45%  auto=6.12%  diff=-13.33%
+  2026-01-29|04:00:00  orig=18.93%  auto=5.79%  diff=-13.14%
+  2026-01-29|01:00:00  orig=18.64%  auto=6.13%  diff=-12.51%
+  2026-01-29|00:00:00  orig=18.11%  auto=5.91%  diff=-12.20%
+  2026-01-29|02:00:00  orig=16.39%  auto=5.26%  diff=-11.13%
+
+Over common slots: mean IAR Original=21.95%, Automated=7.08%
+  Mean absolute diff: 14.88%
+  Max absolute diff:  18.51%
+
+--- 7. OTHER KPIS (sum by date+time) ---
+  Outgoing Answer Rate (%): mean |diff| = 2648.52, max |diff| = 2860.75
+  Incoming Call Completion Rate (%): mean |diff| = 589.57, max |diff| = 759.67
+  Outgoing Call Completion Rate (%): mean |diff| = 2681.92, max |diff| = 2883.27
+  Incoming Seizure Traffic (Erl): mean |diff| = 26400.92, max |diff| = 56657.04
+  Outgoing Seizure Traffic (Erl): mean |diff| = 24466.24, max |diff| = 52085.76
+
+--- 8. ROOT CAUSE HYPOTHESES ---
+1. Schema/granularity: Original uses NE Name + Integrated trunk office direction; Automated uses Object Name (trunk groups). Different granularity can cause aggregation differences.
+2. Type coercion: Incoming Answer Rate etc. are float in Original but int in Automated (Excel import). Truncation (e.g. 33.87 -> 33) causes systematic under-reporting.
+3. Missing time slots: Some (date, time) exist only in Original -> import missed those files or time windows.
+4. Extra time slots: Some (date, time) only in Automated -> different source or overlapping runs.
+5. Duplicates: Duplicate (date, time, object) in either source inflates sums/means when aggregating.
+6. CSV vs Excel: Import reads CSV; you compare Excel exports. Ensure Excel exports are from same pipeline as DB import.
+
+--- 9. RESILIENT IMPORT & RECONCILIATION DESIGN ---
+A. Staging + history: Ingest CSV into staging tables; MERGE into history tables keyed by (date, time, object_id) with UPSERT. Use strong PK/unique constraint.
+B. Type consistency: Store KPIs as FLOAT in DB. On CSV read, explicitly cast percentages and traffic to float before insert.
+C. Pre-import check: Before processing a file (e.g. 07:00), check tracking table for same time window + source. Skip if already processed (optional); still use MERGE for idempotency.
+D. Reconciliation job: Periodically compare aggregate KPIs (e.g. Incoming Answer Rate by date+time) between 'normal queried' and 'imported history'. Alert on gaps or |diff| > threshold.
+E. Duplicate detection: Use row_hash (content hash) + unique index; deduplicate before insert. Detect duplicate (date, time, object) in source and log.
+F. Anomaly checks: Rule-based or simple ML checks on KPI deltas and missing slots; auto-flag for re-import or manual review.

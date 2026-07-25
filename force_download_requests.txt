@@ -1,0 +1,7 @@
+# Paste one line per file, save file, then wait for the next app loop (or restart watcher).
+# Format: CS|PS YYYYMMDD HH KPI_ID [interval|all]
+#   HH = hour 0-23 or 0500-style; optional interval = 15|30|45|60 or all (default: all intervals tried)
+# Re-download over existing same-size file: set env KPI_FORCE_REDOWNLOAD=1
+#
+# CS 20260401 05 117496919
+# PS 20260401 05 1914306762 60

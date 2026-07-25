@@ -1,0 +1,2276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0a2347">
+    <title>KPI Import — Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #1e242c;
+            --bg-card: #262d36;
+            --bg-elevated: #2f3640;
+            --border: #3d4652;
+            --text: #e4e8ed;
+            --text-muted: #9ca3af;
+            --accent: #0a3f8e;
+            --yas-blue: #0a3f8e;
+            --yas-nav-blue: #0a2347;
+            --yas-yellow: #f5d20a;
+            --success: #3fb950;
+            --warning: #d29922;
+            --error: #e5534b;
+            --error-soft: rgba(229,83,75,.15);
+            --error-muted: #b87c78;
+            --radius: 8px;
+            --radius-sm: 6px;
+            --bg-grad-1: #1c2330;
+            --bg-grad-2: #141922;
+            --card-shadow: 0 10px 26px rgba(0, 0, 0, 0.25);
+            --accent-glow: 0 0 0 1px rgba(10,63,142,.22), 0 8px 24px rgba(10,63,142,.24);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: radial-gradient(1200px 700px at 8% -20%, var(--bg-grad-1), transparent 65%),
+                        radial-gradient(1200px 700px at 95% -30%, var(--bg-grad-2), transparent 70%),
+                        var(--bg-base);
+            color: var(--text);
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+        .mono { font-family: 'JetBrains Mono', monospace; font-size: 0.9em; }
+
+        /* —— Yas.co.tz–inspired site header (consumer + yellow sub-bar) —— */
+        .yas-site-header {
+            position: sticky;
+            top: 0;
+            z-index: 200;
+            box-shadow: 0 4px 24px rgba(10, 31, 68, 0.18);
+        }
+        .yas-topbar {
+            background: var(--yas-nav-blue);
+            color: #fff;
+            padding: 8px 16px;
+            font-size: 13px;
+            border-bottom: 3px solid var(--yas-yellow);
+        }
+        .yas-topbar-inner {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 10px 12px;
+            flex-wrap: wrap;
+        }
+        .yas-topbar-logo {
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 36px;
+            padding: 0 10px;
+            background: rgba(255,255,255,.1);
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,.2);
+            text-decoration: none;
+        }
+        .yas-topbar-logo img {
+            max-height: 24px;
+            max-width: 88px;
+            width: auto;
+            object-fit: contain;
+            display: block;
+        }
+        .yas-topbar-logo .yas-logo-text-sm {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--yas-yellow);
+            letter-spacing: -0.02em;
+            line-height: 1;
+        }
+        .yas-topbar-spacer {
+            flex: 1;
+            min-width: 4px;
+        }
+        .yas-topbar-links {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 2px 4px;
+            justify-content: flex-end;
+        }
+        .yas-topbar-links a {
+            color: rgba(255,255,255,.92);
+            text-decoration: none;
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-weight: 500;
+            transition: background .15s, color .15s;
+        }
+        .yas-topbar-links a:hover { background: rgba(255,255,255,.1); color: #fff; }
+        .yas-topbar-links a.yas-top-active {
+            border-bottom: 2px solid var(--yas-yellow);
+            padding-bottom: 4px;
+            border-radius: 0;
+        }
+        .yas-topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .yas-topbar-right a.assist {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .yas-topbar-right a.assist:hover { text-decoration: underline; }
+        .yas-menu-btn {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 36px;
+            border: 1px solid rgba(255,255,255,.35);
+            border-radius: 6px;
+            background: rgba(255,255,255,.08);
+            color: #fff;
+            cursor: pointer;
+            font-size: 18px;
+            line-height: 1;
+        }
+        .yas-menu-btn:hover { background: rgba(255,255,255,.15); }
+
+        .yas-subbar {
+            background: var(--yas-yellow);
+            color: var(--yas-nav-blue);
+            padding: 8px 16px;
+            border-bottom: 1px solid rgba(10, 31, 68, 0.12);
+        }
+        .yas-subbar-inner {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px 12px;
+        }
+        .yas-page-title {
+            margin: 0;
+            font-size: clamp(15px, 2vw, 18px);
+            font-weight: 700;
+            color: var(--yas-nav-blue);
+            letter-spacing: -0.02em;
+            flex-shrink: 0;
+        }
+        .yas-subbar-nav {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px 4px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .yas-nav-sep {
+            color: rgba(10, 31, 68, 0.35);
+            padding: 0 2px;
+            user-select: none;
+        }
+        .yas-nav-link {
+            color: var(--yas-nav-blue);
+            text-decoration: none;
+            padding: 6px 10px;
+            border-radius: 4px;
+            transition: background .15s;
+            white-space: nowrap;
+        }
+        .yas-nav-link:hover { background: rgba(10, 31, 68, 0.08); }
+        .yas-nav-link.active {
+            text-decoration: underline;
+            text-underline-offset: 4px;
+            text-decoration-thickness: 2px;
+        }
+        .yas-subbar-tools {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            font-size: 13px;
+            color: var(--yas-nav-blue);
+        }
+        .yas-subbar-tools .mono { color: rgba(10, 31, 68, 0.85); }
+
+        .yas-hero {
+            background: linear-gradient(105deg, var(--yas-yellow) 0%, #e8c400 35%, #4a5f9e 70%, var(--yas-nav-blue) 100%);
+            min-height: 0;
+            position: relative;
+            overflow: hidden;
+        }
+        .yas-hero::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, rgba(255,255,255,.1) 0%, transparent 45%);
+            pointer-events: none;
+        }
+        .yas-hero-inner {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 8px 16px;
+            position: relative;
+            z-index: 1;
+        }
+        .yas-hero-tagline {
+            color: var(--yas-nav-blue);
+            font-weight: 600;
+            font-size: 13px;
+            line-height: 1.35;
+            margin: 0;
+            max-width: 100%;
+        }
+
+        @media (max-width: 900px) {
+            .yas-menu-btn { display: inline-flex; order: 0; }
+            .yas-topbar-logo { order: 1; }
+            .yas-topbar-spacer { display: none; }
+            .yas-topbar-links {
+                display: none;
+                width: 100%;
+                flex-direction: column;
+                align-items: stretch;
+                order: 4;
+                padding-top: 4px;
+            }
+            .yas-site-header.yas-nav-open .yas-topbar-links { display: flex; }
+            .yas-topbar-right { order: 3; margin-left: auto; }
+            .yas-subbar-nav {
+                width: 100%;
+                justify-content: flex-start;
+            }
+            .yas-nav-link { padding: 6px 8px; }
+        }
+        @media (max-width: 520px) {
+            .yas-subbar-inner { flex-direction: column; align-items: flex-start; }
+            .yas-subbar-tools { width: 100%; justify-content: space-between; }
+        }
+
+        .navbar-brand { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .navbar-logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 1px solid var(--border);
+            box-shadow: var(--card-shadow);
+            background: #fff;
+        }
+        .navbar h1 { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; margin: 0; }
+        .source-tag { font-size: 10px; padding: 2px 6px; border-radius: 4px; background: var(--bg-elevated); color: var(--text-muted); font-weight: 600; }
+        .source-tag.download { background: rgba(88,166,255,.18); color: var(--accent); }
+        .source-tag.import-cs { background: rgba(63,185,80,.15); color: var(--success); }
+        .source-tag.import-ps { background: rgba(63,185,80,.15); color: var(--success); }
+        .source-tag.system { background: var(--bg-elevated); }
+        .engineer-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 16px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 20px; font-size: 12px; }
+        .engineer-bar .log-path { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-muted); flex: 1; min-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .engineer-bar .btn-copy { padding: 4px 10px; font-size: 11px; cursor: pointer; border: 1px solid var(--border); border-radius: 4px; background: var(--bg-card); color: var(--text); }
+        .engineer-bar .btn-copy:hover { border-color: var(--accent); color: var(--accent); }
+        .metrics-explainer {
+            font-size: 12px; color: var(--text-muted); padding: 12px 16px; margin-bottom: 16px;
+            background: var(--bg-elevated); border: 1px solid var(--border); border-left: 4px solid var(--accent);
+            border-radius: var(--radius-sm); line-height: 1.5;
+        }
+        .metrics-explainer strong { color: var(--text); }
+        .official-badge {
+            font-size: 10px; font-weight: 700; letter-spacing: 0.12em;
+            color: var(--yas-blue); background: var(--yas-yellow);
+            padding: 4px 8px; border-radius: 4px;
+        }
+        .navbar-meta {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+        .live-dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: var(--success);
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+        .live-dot.error { background: var(--error); }
+        @keyframes pulse { 0%,100%{ opacity:1 } 50%{ opacity:.5 } }
+
+        .container { max-width: 1600px; margin: 0 auto; padding: 12px 16px 56px; }
+
+        .status-bar {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--accent);
+            border-radius: var(--radius);
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .status-bar-left { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .status-pill.running { background: rgba(63,185,80,.15); color: var(--success); }
+        .status-pill.idle { background: rgba(139,148,158,.15); color: var(--text-muted); }
+        .status-pill.error { background: var(--error-soft); color: var(--error-muted); }
+        .status-phase { font-size: 13px; color: var(--text-muted); }
+        .status-file { font-size: 12px; color: var(--accent); margin-left: 12px; }
+        .status-elapsed { text-align: right; font-size: 13px; color: var(--text-muted); }
+        .status-elapsed .val { font-size: 20px; font-weight: 600; color: var(--text); }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .kpi {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            transition: border-color .2s, transform .18s ease, box-shadow .2s ease;
+            box-shadow: var(--card-shadow);
+        }
+        .kpi:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 12px 28px rgba(0,0,0,.28); }
+        .kpi .label { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--text-muted); margin-bottom: 6px; }
+        .kpi .value { font-size: 24px; font-weight: 700; }
+        .kpi .sub { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+        .kpi.success .value { color: var(--success); }
+        .kpi.warn .value { color: var(--warning); }
+        .kpi.danger .value { color: var(--error); }
+        .kpi.info .value { color: var(--accent); }
+
+        /* Modern overview grid (visual + interactive, no dead space) */
+        .ops-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 1fr 1fr;
+            gap: 12px;
+            margin: 10px 0 12px;
+        }
+        @media (max-width: 1100px) { .ops-grid { grid-template-columns: 1fr; } }
+        .ops-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--card-shadow);
+            overflow: hidden;
+        }
+        .ops-card-h {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+        .ops-card-h .t { font-size: 12px; font-weight: 800; letter-spacing: .02em; }
+        .ops-card-h .hint { font-size: 11px; color: var(--text-muted); }
+        .ops-card-b { padding: 12px 14px; }
+        .ops-mini-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        @media (max-width: 520px) { .ops-mini-kpis { grid-template-columns: repeat(2, 1fr); } }
+        .mini-kpi {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 10px 10px;
+            min-height: 72px;
+        }
+        .mini-kpi .k { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-muted); }
+        .mini-kpi .v { margin-top: 6px; font-size: 20px; font-weight: 900; }
+        .mini-kpi .s { margin-top: 2px; font-size: 11px; color: var(--text-muted); }
+        .mini-kpi .v.ok { color: var(--success); }
+        .mini-kpi .v.warn { color: var(--warning); }
+        .mini-kpi .v.err { color: var(--error); }
+        .spark-wrap { margin-top: 10px; }
+        .spark {
+            width: 100%;
+            height: 54px;
+            display: block;
+            background: linear-gradient(180deg, rgba(10,63,142,.12), transparent);
+            border: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+            border-radius: 12px;
+        }
+        .rings { display: flex; gap: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+        .ring {
+            --pct: 0;
+            width: 62px;
+            height: 62px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: conic-gradient(var(--accent) calc(var(--pct) * 1%), rgba(255,255,255,.06) 0);
+            border: 1px solid var(--border);
+            box-shadow: 0 8px 18px rgba(0,0,0,.18);
+            flex-shrink: 0;
+        }
+        .ring.success { background: conic-gradient(var(--success) calc(var(--pct) * 1%), rgba(255,255,255,.06) 0); }
+        .ring .pct { font-size: 12px; font-weight: 900; color: var(--text); }
+        .ring-label { font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 6px; }
+        .ring-col { display: flex; flex-direction: column; align-items: center; }
+        .hour-bars { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; align-items: end; }
+        @media (max-width: 700px) { .hour-bars { grid-template-columns: repeat(8, 1fr); } }
+        .hbar {
+            height: 54px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: rgba(255,255,255,.03);
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            align-items: flex-end;
+        }
+        .hbar > span {
+            width: 100%;
+            height: 8%;
+            background: linear-gradient(180deg, color-mix(in srgb, var(--success) 88%, transparent), color-mix(in srgb, var(--accent) 78%, transparent));
+        }
+        .hbar small {
+            position: absolute;
+            left: 7px;
+            top: 6px;
+            font-size: 10px;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            margin-bottom: 20px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+        }
+        .card-h {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .card-h h2 { font-size: 14px; font-weight: 600; }
+        .card-b { padding: 16px 20px; max-height: 420px; overflow-y: auto; }
+        .card-b.wide { max-height: 520px; }
+        .card-b.logs { max-height: 480px; font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media (max-width: 1100px) { .grid-2 { grid-template-columns: 1fr; } }
+
+        .tabs {
+            display: flex;
+            gap: 4px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 16px;
+        }
+        .tab {
+            padding: 8px 16px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-muted);
+            background: none;
+            border: none;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -1px;
+            cursor: pointer;
+            transition: color .2s, border-color .2s;
+        }
+        .tab:hover { color: var(--text); }
+        .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+        .tabs-issue { border-bottom: none; margin-bottom: 12px; }
+
+        .filter-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+        .search {
+            flex: 1;
+            min-width: 200px;
+            padding: 8px 12px;
+            font-size: 13px;
+            background: var(--bg-base);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text);
+        }
+        .search::placeholder { color: var(--text-muted); }
+        .search:focus { outline: none; border-color: var(--accent); }
+
+        table.data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        .data-table th {
+            text-align: left;
+            padding: 10px 12px;
+            background: var(--bg-elevated);
+            color: var(--text-muted);
+            font-weight: 500;
+            border-bottom: 1px solid var(--border);
+        }
+        .data-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border);
+        }
+        .data-table tr:hover td { background: rgba(88,166,255,.08); }
+        .data-table .num { text-align: right; }
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .badge.ok { background: rgba(63,185,80,.2); color: var(--success); }
+        .badge.partial { background: rgba(210,153,34,.2); color: var(--warning); }
+        .badge.fail { background: var(--error-soft); color: var(--error-muted); }
+
+        .issue {
+            padding: 12px 14px;
+            border-radius: var(--radius-sm);
+            border-left: 3px solid var(--border);
+            margin-bottom: 10px;
+            background: var(--bg-elevated);
+        }
+        .issue.error { border-left-color: var(--error-muted); }
+        .issue.warn { border-left-color: var(--warning); }
+        .issue-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+        .issue-head .issue-actions { margin-left: auto; }
+        .issue-file { font-weight: 600; font-size: 13px; }
+        .issue-time { font-size: 11px; color: var(--text-muted); }
+        .issue-msg { font-size: 12px; color: var(--text-muted); margin-top: 4px; word-break: break-word; }
+        .issue-fix { font-size: 11px; margin-top: 8px; padding: 8px; background: var(--bg-base); border-radius: var(--radius-sm); color: var(--text-muted); }
+
+        .log-line {
+            padding: 6px 0;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            font-size: 12px;
+        }
+        .log-line:last-child { border-bottom: none; }
+        .log-ts { color: var(--text-muted); flex-shrink: 0; }
+        .log-lvl { flex-shrink: 0; padding: 1px 6px; border-radius: 4px; font-size: 10px; font-weight: 600; }
+        .log-lvl.INFO { background: rgba(9,105,218,.12); color: var(--accent); }
+        .log-lvl.WARNING { background: rgba(154,103,0,.12); color: var(--warning); }
+        .log-lvl.ERROR { background: rgba(207,34,46,.12); color: var(--error); }
+        .log-msg { word-break: break-word; }
+
+        .empty { text-align: center; padding: 32px; color: var(--text-muted); font-size: 13px; }
+        .recon-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+        .recon-row:last-child { border-bottom: none; }
+        .recon-diff { color: var(--warning); }
+        .recon-diff.positive { color: var(--error); }
+        .recon-diff.negative { color: var(--success); }
+        .recon-missing { color: var(--error); font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+
+        .footer-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--yas-nav-blue);
+            border-top: 1px solid rgba(255,255,255,.12);
+            padding: 12px 24px;
+            font-size: 12px;
+            color: rgba(255,255,255,.78);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .footer-bar a { color: var(--yas-yellow); text-decoration: none; font-weight: 600; }
+        .footer-bar a:hover { text-decoration: underline; }
+        .footer-bar .live { display: flex; align-items: center; gap: 8px; }
+        .footer-bar .live-dot { background: #4fd188; }
+        .footer-bar .product { color: var(--text-muted); font-size: 11px; }
+        button.icon {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 6px 12px;
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            cursor: pointer;
+        }
+        button.icon:hover { border-color: var(--accent); color: var(--accent); }
+        .theme-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .2s ease;
+        }
+        .theme-btn:hover { border-color: var(--accent); box-shadow: var(--accent-glow); }
+        .yas-subbar .theme-btn {
+            background: rgba(10, 31, 68, 0.08);
+            border-color: rgba(10, 31, 68, 0.22);
+            color: var(--yas-nav-blue);
+        }
+        .yas-subbar .theme-btn .mode-dot { background: var(--yas-nav-blue); box-shadow: none; }
+        .yas-subbar .theme-btn:hover { border-color: var(--yas-nav-blue); box-shadow: 0 2px 12px rgba(10, 31, 68, 0.15); }
+        .theme-btn .mode-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 10px rgba(88,166,255,.7);
+        }
+        .theme-btn .mode-text {
+            font-family: 'JetBrains Mono', monospace;
+            letter-spacing: .02em;
+        }
+
+        .section-title { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; color: var(--text-muted); margin-bottom: 12px; padding-left: 4px; }
+        .pipeline-section { margin-bottom: 24px; }
+        .pipeline-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media (max-width: 900px) { .pipeline-cards { grid-template-columns: 1fr; } }
+        .pipeline-card .card-h { border-left: 4px solid var(--accent); }
+        .pipeline-card.download-card .card-h { border-left-color: var(--accent); }
+        .pipeline-card.import-card .card-h { border-left-color: var(--success); }
+        .pipeline-status { margin-bottom: 16px; }
+        .pipeline-status .pipeline-label { font-size: 11px; text-transform: uppercase; color: var(--text-muted); }
+        .pipeline-status .pipeline-value { display: block; font-size: 18px; font-weight: 600; margin-top: 4px; }
+        .pipeline-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+        @media (max-width: 700px) { .pipeline-grid { grid-template-columns: repeat(2, 1fr); } }
+        .pipeline-stat { background: var(--bg-base); padding: 12px; border-radius: var(--radius-sm); text-align: center; }
+        .pipeline-stat-val { display: block; font-size: 22px; font-weight: 700; }
+        .pipeline-stat-lbl { font-size: 11px; color: var(--text-muted); }
+        .pipeline-stat-sub { font-size: 10px; color: var(--text-muted); display: block; margin-top: 2px; }
+        .pipeline-stat.success .pipeline-stat-val { color: var(--success); }
+        .pipeline-stat.danger .pipeline-stat-val { color: var(--error); }
+        .pipeline-stat.warn .pipeline-stat-val { color: var(--warning); }
+        .pipeline-stat.info .pipeline-stat-val { color: var(--accent); }
+        .live-table-section { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
+        .live-table-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; }
+        .live-table-wrap { max-height: 140px; overflow-y: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+        .live-table { font-size: 12px; }
+        .live-table thead { position: sticky; top: 0; background: var(--bg-elevated); z-index: 1; box-shadow: 0 1px 0 var(--border); }
+        .live-table tbody tr.live-current { background: rgba(88,166,255,.15); border-left: 3px solid var(--accent); }
+        .hourly-bar-container { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+        .hourly-bar-label { font-size: 11px; color: var(--text-muted); margin-bottom: 8px; }
+        .hourly-bar { display: flex; flex-wrap: wrap; gap: 6px; }
+        .hourly-chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: var(--bg-base); border-radius: 6px; font-size: 12px; font-family: 'JetBrains Mono', monospace; }
+        .hourly-chip span { color: var(--text-muted); }
+        .hourly-chip .val { color: var(--success); font-weight: 600; }
+        .error-list { margin-top: 12px; font-size: 12px; }
+        .error-list-item { padding: 6px 10px; background: var(--error-soft); border-left: 3px solid var(--error-muted); border-radius: 4px; margin-bottom: 6px; font-family: 'JetBrains Mono', monospace; word-break: break-all; }
+        .import-file { font-size: 12px; color: var(--accent); margin-top: 8px; padding: 8px; background: var(--bg-base); border-radius: var(--radius-sm); }
+
+        /* Compact status — production-grade, no screen takeover */
+        .status-compact {
+            display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px;
+            padding: 14px 18px; margin-bottom: 16px;
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-left: 4px solid var(--success);
+            border-radius: var(--radius-sm);
+        }
+        .status-compact .status-reason { flex: 1 1 100%; font-size: 12px; margin-top: -4px; color: var(--text-muted); line-height: 1.4; }
+        .status-compact .status-reason:empty { display: none; }
+        .status-compact.warn { border-left-color: var(--warning); }
+        .status-compact.err { border-left-color: var(--error-muted); }
+        .status-compact .status-chip {
+            font-size: 11px; font-weight: 700; letter-spacing: .06em;
+            padding: 4px 10px; border-radius: 4px;
+            background: rgba(63,185,80,.2); color: var(--success);
+        }
+        .status-compact.warn .status-chip { background: rgba(210,153,34,.2); color: var(--warning); }
+        .status-compact.err .status-chip { background: var(--error-soft); color: var(--error-muted); }
+        .status-compact .status-msg { font-size: 13px; color: var(--text); flex: 1; min-width: 0; }
+        .status-compact .status-link {
+            font-size: 12px; color: var(--accent); cursor: pointer; text-decoration: none;
+        }
+        .status-compact .status-link:hover { text-decoration: underline; }
+        .main-tabs { display: flex; gap: 4px; margin-bottom: 20px; flex-wrap: wrap; }
+        @media (min-width: 901px) {
+            .main-tabs { display: none; }
+        }
+        @media (max-width: 900px) {
+            .yas-subbar-nav { display: none !important; }
+        }
+        .main-tab {
+            padding: 12px 20px; font-size: 14px; font-weight: 600; border-radius: var(--radius-sm);
+            background: var(--bg-card); border: 1px solid var(--border); color: var(--text-muted);
+            cursor: pointer; transition: all .2s;
+        }
+        .main-tab:hover { color: var(--text); border-color: var(--accent); }
+        .main-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+        .simple-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+        .simple-stat {
+            background: var(--bg-elevated); padding: 16px; border-radius: var(--radius-sm);
+            text-align: center; border: 1px solid var(--border);
+        }
+        .simple-stat .num { font-size: 28px; font-weight: 700; }
+        .simple-stat .label { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+        .legend-box {
+            font-size: 12px; padding: 12px 16px; background: var(--bg-elevated);
+            border-radius: var(--radius-sm); margin-bottom: 16px; color: var(--text-muted);
+            border: 1px dashed var(--border);
+        }
+        .legend-box strong { color: var(--text); }
+        .legend-box .legend-row { margin-top: 6px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+        .legend-dot.ok { background: var(--success); }
+        .legend-dot.warn { background: var(--warning); }
+        .legend-dot.err { background: var(--error-muted); }
+        .card-collapse { cursor: pointer; user-select: none; }
+        .card-collapse:hover { background: var(--bg-elevated); }
+        .card-collapse::after { content: ' ▼'; font-size: 10px; opacity: .7; }
+        .card-collapse.collapsed::after { content: ' ▶'; }
+        .panel-collapsed { display: none !important; }
+
+        .def-card {
+            background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius);
+            padding: 20px; margin-bottom: 16px;
+        }
+        .def-card h4 { font-size: 13px; color: var(--accent); margin-bottom: 8px; text-transform: uppercase; letter-spacing: .05em; }
+        .def-card p { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+        .error-catalog { margin-bottom: 24px; }
+        .error-catalog table { width: 100%; font-size: 12px; border-collapse: collapse; }
+        .error-catalog th, .error-catalog td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+        .error-catalog th { background: var(--bg-elevated); color: var(--text-muted); font-weight: 600; }
+        .error-catalog tr.catalog-row { cursor: pointer; }
+        .error-catalog tr.catalog-row:hover td { background: rgba(88,166,255,.1); }
+        .error-catalog .type-cell { font-weight: 600; color: var(--error-muted); }
+        .issue-card-expand { cursor: pointer; }
+        .issue-card-expand:hover { background: var(--bg-elevated); }
+        .issue-detail { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+        .issue-detail .row { display: grid; grid-template-columns: 120px 1fr; gap: 8px 16px; margin-bottom: 8px; font-size: 12px; }
+        .issue-detail .row .k { color: var(--text-muted); }
+        .issue-detail .row .v { color: var(--text); }
+        .def-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-top: 12px; }
+        @media (max-width: 900px) { .def-grid-3 { grid-template-columns: 1fr; } }
+
+        .progress-bar { margin-bottom: 20px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; border-left: 4px solid var(--accent); }
+        .progress-bar .progress-head { padding: 14px 18px; background: var(--bg-elevated); border-bottom: 1px solid var(--border); font-size: 13px; font-weight: 600; color: var(--accent); display: flex; align-items: center; gap: 10px; }
+        .progress-bar .progress-head .progress-pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--success); animation: pulse 1.5s ease-in-out infinite; flex-shrink: 0; }
+        .progress-bar .progress-head .progress-pulse.waiting { background: var(--text-muted); animation: none; }
+        .progress-bar .progress-body { padding: 16px 18px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+        @media (max-width: 900px) { .progress-bar .progress-body { grid-template-columns: 1fr; } }
+        .pipeline-col { background: var(--bg-elevated); border-radius: var(--radius-sm); padding: 12px 14px; border: 1px solid var(--border); }
+        .pipeline-col:hover { border-color: var(--accent); }
+        .pipeline-col h4 { font-size: 10px; text-transform: uppercase; letter-spacing: .1em; margin-bottom: 10px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; cursor: help; }
+        .pipeline-col.summary { grid-column: 1 / -1; padding: 10px 14px; font-size: 13px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+        .pipeline-col.summary .pipe-now { font-weight: 600; color: var(--accent); }
+        .progress-item { font-size: 12px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.05); }
+        .progress-item:last-child { border-bottom: none; }
+        .progress-item .k { color: var(--text-muted); font-size: 10px; text-transform: uppercase; }
+        .progress-item .v { font-weight: 600; color: var(--text); font-size: 13px; }
+        .progress-item .rel { font-size: 10px; color: var(--accent); margin-top: 2px; }
+
+        body.theme-night {
+            --bg-base: #090d14;
+            --bg-card: #101827;
+            --bg-elevated: #131f31;
+            --border: #22314a;
+            --text: #ebf3ff;
+            --text-muted: #9ab0c9;
+            --accent: #4e87d1;
+            --success: #4fd188;
+            --warning: #f3b44b;
+            --error: #ff6b6b;
+            --error-soft: rgba(255, 107, 107, .14);
+            --error-muted: #f29d9d;
+            --bg-grad-1: #0a1222;
+            --bg-grad-2: #08101d;
+            --card-shadow: 0 16px 38px rgba(0, 0, 0, 0.45);
+            --accent-glow: 0 0 0 1px rgba(78,135,209,.28), 0 10px 26px rgba(78,135,209,.28);
+        }
+        body.theme-light {
+            --bg-base: #f5f8ff;
+            --bg-card: #ffffff;
+            --bg-elevated: #eef4ff;
+            --border: #d6e2f5;
+            --text: #10233f;
+            --text-muted: #557198;
+            --accent: #0a3f8e;
+            --success: #1f9d53;
+            --warning: #b57700;
+            --error: #cf2a2a;
+            --error-soft: rgba(207, 42, 42, .12);
+            --error-muted: #ba5d5d;
+            --bg-grad-1: #dce9ff;
+            --bg-grad-2: #f0f6ff;
+            --card-shadow: 0 8px 22px rgba(10, 63, 142, 0.10);
+            --accent-glow: 0 0 0 1px rgba(10,63,142,.16), 0 8px 24px rgba(10,63,142,.12);
+        }
+    </style>
+</head>
+<body>
+    <header class="yas-site-header" id="yasSiteHeader">
+        <div class="yas-topbar">
+            <div class="yas-topbar-inner">
+                <button type="button" class="yas-menu-btn" id="yasMenuBtn" aria-label="Open menu" aria-expanded="false">☰</button>
+                <a href="https://www.yas.co.tz/" target="_blank" rel="noopener noreferrer" class="yas-topbar-logo" title="Yas Tanzania">
+                    <img id="yasLogoImg" src="/brand-logo" alt="Yas">
+                    <span id="yasLogoFallback" class="yas-logo-text-sm" style="display:none" aria-hidden="true">yas</span>
+                </a>
+                <span class="yas-topbar-spacer" aria-hidden="true"></span>
+                <nav class="yas-topbar-links" id="yasTopbarLinks" aria-label="Top">
+                    <span class="yas-top-active" id="yasTopDash" role="text">Dashboard</span>
+                    <a href="https://www.yas.co.tz/business" target="_blank" rel="noopener noreferrer">Business</a>
+                    <a href="https://www.yas.co.tz/fiber" target="_blank" rel="noopener noreferrer">Fiber</a>
+                    <a href="https://www.yas.co.tz/about-us" target="_blank" rel="noopener noreferrer">About Us</a>
+                </nav>
+                <div class="yas-topbar-right">
+                    <span class="official-badge">LIVE</span>
+                    <a class="assist" href="https://www.yas.co.tz/assistance" target="_blank" rel="noopener noreferrer">Assistance</a>
+                </div>
+            </div>
+        </div>
+        <div class="yas-subbar">
+            <div class="yas-subbar-inner">
+                <h1 class="yas-page-title">KPI Import</h1>
+                <nav class="yas-subbar-nav" aria-label="Sections">
+                    <a href="#" class="yas-nav-link active" data-panel="overview">Overview</a>
+                    <span class="yas-nav-sep">|</span>
+                    <a href="#" class="yas-nav-link" data-panel="issues">Issue tracker</a>
+                    <span class="yas-nav-sep">|</span>
+                    <a href="#" class="yas-nav-link" data-panel="logs">Logs &amp; audit</a>
+                    <span class="yas-nav-sep">|</span>
+                    <a href="#" class="yas-nav-link" data-panel="details">Technical details</a>
+                </nav>
+                <div class="yas-subbar-tools">
+                    <span class="live-dot" id="liveDot"></span>
+                    <span>Cycle <span id="cycleNum" class="mono">0</span></span>
+                    <span>Updated <span id="lastUpdate" class="mono">--</span></span>
+                    <button id="themeToggle" class="theme-btn" type="button" aria-label="Toggle light and dark mode">
+                        <span class="mode-dot"></span>
+                        <span class="mode-text" id="themeToggleLabel">Dark mode</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="yas-hero" role="presentation">
+        <div class="yas-hero-inner">
+            <p class="yas-hero-tagline">Sense → Download → Import. Missing hours for today are backfilled automatically.</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="progress-bar" style="margin-bottom:12px;">
+            <div class="progress-head"><span class="progress-pulse" id="progPulse"></span>Pipeline — Sense → Download → Import</div>
+            <div class="progress-body">
+                <div class="pipeline-col summary">
+                    <span class="pipe-now" id="progSummary">Idle · Next sense in 5 min</span>
+                    <span style="color:var(--text-muted)">|</span>
+                    <span>Rows: <strong id="progRowsSummary">0</strong></span>
+                    <span style="color:var(--text-muted)">|</span>
+                    <span>Files: <strong id="progSenseSummary">0</strong> found</span>
+                </div>
+                <div class="pipeline-col" id="progItemSense" title="Hours scanned on server before download. Files found = ready to download.">
+                    <h4>Coming</h4>
+                    <div class="progress-item">
+                        <div class="k">Hours scanned</div>
+                        <div class="v mono" id="progSenseHours">--</div>
+                        <div class="rel" id="progSenseRel"></div>
+                    </div>
+                    <div class="progress-item">
+                        <div class="k">Files found</div>
+                        <div class="v" id="progSenseFilesFound">0</div>
+                        <div class="rel" id="progSenseRel2"></div>
+                    </div>
+                </div>
+                <div class="pipeline-col" id="progItemNow" title="Live: current file hitting SQL, rows inserted this cycle.">
+                    <h4>Going</h4>
+                    <div class="progress-item">
+                        <div class="k">Now</div>
+                        <div class="v" id="progNow">--</div>
+                        <div class="rel" id="progElapsedRel"></div>
+                    </div>
+                    <div class="progress-item">
+                        <div class="k">File</div>
+                        <div class="v mono" id="progCurrentFile" style="font-size:11px;word-break:break-all">--</div>
+                    </div>
+                    <div class="progress-item">
+                        <div class="k">Rows</div>
+                        <div class="v" id="progRowsLive">0</div>
+                    </div>
+                </div>
+                <div class="pipeline-col" title="Timestamps — always fresh, never frozen.">
+                    <h4>When</h4>
+                    <div class="progress-item">
+                        <div class="k">Next sense</div>
+                        <div class="v" id="progNextAt">--</div>
+                        <div class="rel" id="progNextRel"></div>
+                    </div>
+                    <div class="progress-item">
+                        <div class="k">Last download</div>
+                        <div class="v" id="progLastDl">--</div>
+                        <div class="rel" id="progLastDlRel"></div>
+                    </div>
+                    <div class="progress-item">
+                        <div class="k">Last import</div>
+                        <div class="v" id="progLastImp">--</div>
+                        <div class="rel" id="progLastImpRel"></div>
+                    </div>
+                    <div class="progress-item">
+                        <div class="k">DB slot → Next</div>
+                        <div class="v" id="progLastDb">--</div>
+                        <div class="rel"><span id="progLastHour">--</span> → <span id="progNextSlot">--</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="main-tabs">
+            <button class="main-tab active" data-panel="overview">1. Dashboard</button>
+            <button class="main-tab" data-panel="issues">2. Issue tracker</button>
+            <button class="main-tab" data-panel="logs">3. Logs & audit</button>
+            <button class="main-tab" data-panel="details">4. Technical details</button>
+        </div>
+
+        <div id="panel-overview" class="tab-panel active">
+        <div class="status-compact ok" id="statusCompact">
+            <span class="status-chip" id="statusChip">OK</span>
+            <span class="status-msg" id="statusMsg">All systems nominal</span>
+            <span class="status-reason" id="statusReason"></span>
+            <a class="status-link" id="statusLink" href="#" style="display:none;">View in Issue tracker →</a>
+        </div>
+
+        <div class="ops-grid">
+            <div class="ops-card">
+                <div class="ops-card-h">
+                    <div class="t">Live overview</div>
+                    <div class="hint">Updated <span id="opsLastRef" class="mono">--</span></div>
+                </div>
+                <div class="ops-card-b">
+                    <div class="ops-mini-kpis">
+                        <div class="mini-kpi">
+                            <div class="k">Now</div>
+                            <div class="v" id="opsNow">--</div>
+                            <div class="s" id="opsNowSub">phase</div>
+                        </div>
+                        <div class="mini-kpi">
+                            <div class="k">Files</div>
+                            <div class="v" id="opsFiles">0</div>
+                            <div class="s">this cycle</div>
+                        </div>
+                        <div class="mini-kpi">
+                            <div class="k">Rows</div>
+                            <div class="v ok" id="opsRows">0</div>
+                            <div class="s">inserted</div>
+                        </div>
+                        <div class="mini-kpi">
+                            <div class="k">Errors</div>
+                            <div class="v err" id="opsErrs">0</div>
+                            <div class="s">download + import</div>
+                        </div>
+                    </div>
+                    <div class="spark-wrap">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                            <span style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;">Recent rows trend</span>
+                            <span class="mono" style="font-size:11px;color:var(--text-muted);">last 30 refreshes</span>
+                        </div>
+                        <canvas id="opsSpark" class="spark" width="900" height="120"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ops-card">
+                <div class="ops-card-h">
+                    <div class="t">Progress</div>
+                    <div class="hint">download → import</div>
+                </div>
+                <div class="ops-card-b">
+                    <div class="rings">
+                        <div class="ring-col">
+                            <div class="ring" id="ringDl" style="--pct:0;"><div class="pct" id="ringDlPct">0%</div></div>
+                            <div class="ring-label">Download</div>
+                        </div>
+                        <div class="ring-col">
+                            <div class="ring success" id="ringImp" style="--pct:0;"><div class="pct" id="ringImpPct">0%</div></div>
+                            <div class="ring-label">Import</div>
+                        </div>
+                        <div style="flex:1;min-width:220px;">
+                            <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;">Downloaded / expected</div>
+                            <div style="margin-top:6px;font-size:14px;font-weight:800;" class="mono" id="opsDlSum">0 / 0</div>
+                            <div style="margin-top:6px;font-size:12px;color:var(--text-muted);">CS <span class="mono" id="opsDlCs">0</span> · PS <span class="mono" id="opsDlPs">0</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ops-card">
+                <div class="ops-card-h">
+                    <div class="t">Hours (sense)</div>
+                    <div class="hint">files found</div>
+                </div>
+                <div class="ops-card-b">
+                    <div class="hour-bars" id="opsHourBars"></div>
+                    <div style="margin-top:10px;font-size:11px;color:var(--text-muted);">Low bars often mean export delay; gap-fill keeps retrying.</div>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="section-title">Dashboard</h2>
+        <div class="kpi-grid">
+            <div class="kpi info">
+                <div class="label">Files Processed</div>
+                <div class="value" id="kFiles">0</div>
+                <div class="sub">This cycle</div>
+            </div>
+            <div class="kpi success">
+                <div class="label">Successful</div>
+                <div class="value" id="kOk">0</div>
+                <div class="sub">All time: <span id="trackedOk">0</span></div>
+            </div>
+            <div class="kpi danger">
+                <div class="label">Failed</div>
+                <div class="value" id="kFail">0</div>
+                <div class="sub">All time: <span id="trackedFail">0</span></div>
+            </div>
+            <div class="kpi info">
+                <div class="label">Rows Inserted</div>
+                <div class="value" id="kRows">0</div>
+                <div class="sub">Total tracked: <span id="trackedRows">0</span></div>
+            </div>
+            <div class="kpi success" title="Rows already in DB — we skip re-importing same hour to avoid this. Not failed files.">
+                <div class="label">Duplicates Skipped</div>
+                <div class="value" id="kDup">0</div>
+                <div class="sub">Rows already in DB. We skip same hour → fewer ✓</div>
+            </div>
+            <div class="kpi warn">
+                <div class="label">Constraint Skips</div>
+                <div class="value" id="kConstraint">0</div>
+                <div class="sub">DB unique constraint</div>
+            </div>
+            <div class="kpi info">
+                <div class="label">Tables Created</div>
+                <div class="value" id="kTables">0</div>
+            </div>
+            <div class="kpi">
+                <div class="label">CS / PS</div>
+                <div class="value" id="kCsPs">0 / 0</div>
+                <div class="sub">of <span id="csFound">0</span> / <span id="psFound">0</span> found</div>
+            </div>
+            <div class="kpi success" title="Hours already imported (e.g. 13:00). Next import processes 14:00, 15:00... — intelligent, not a failure.">
+                <div class="label">Skipped (Already Done)</div>
+                <div class="value" id="kSkipped">0</div>
+                <div class="sub">Hours done. Next: 14:00+ ✓</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-h">
+                <h2>Import Health (Last 24h)</h2>
+            </div>
+            <div class="card-b">
+                <div class="kpi-grid" style="margin-bottom:0;">
+                    <div class="kpi" id="kpiRate">
+                        <div class="label">Avg Success Rate</div>
+                        <div class="value" id="hRate">100%</div>
+                    </div>
+                    <div class="kpi info"><div class="label">Files</div><div class="value" id="hFiles">0</div></div>
+                    <div class="kpi success"><div class="label">OK</div><div class="value" id="hOk">0</div></div>
+                    <div class="kpi warn"><div class="label">Partial</div><div class="value" id="hPartial">0</div></div>
+                    <div class="kpi danger"><div class="label">Failed</div><div class="value" id="hFail">0</div></div>
+                    <div class="kpi info"><div class="label">Rows</div><div class="value" id="hRows">0</div></div>
+                    <div class="kpi warn" title="Unlisted tables dropped by System Cleanup in last 24h"><div class="label">Tables Dropped</div><div class="value" id="hTablesDropped">0</div></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-h">
+                <h2>Data Check (Source vs Imported)</h2>
+                <button class="icon" id="btnRecon">Refresh</button>
+            </div>
+            <div class="card-b" id="reconBody">
+                <div class="empty" id="reconEmpty">Loading...</div>
+                <div id="reconContent" style="display:none;">
+                    <div class="legend-box" style="margin-bottom:12px;">
+                        <strong>How to read this card</strong>
+                        <div class="legend-row">- If numbers are close, import is healthy.</div>
+                        <div class="legend-row">- If "Missing hours" has values, those hours are not in DB yet.</div>
+                        <div class="legend-row">- "IAR difference" should be as low as possible.</div>
+                    </div>
+                    <div class="recon-row"><span>Total rows (Source / Imported)</span><span class="mono"><span id="rOrig">0</span> / <span id="rImport">0</span></span></div>
+                    <div class="recon-row"><span>Total hours found (Source / Imported)</span><span class="mono"><span id="rSlotsOrig">0</span> / <span id="rSlotsImport">0</span></span></div>
+                    <div class="recon-row"><span>Missing hours in import</span><span id="rMissing" class="recon-missing">--</span></div>
+                    <div class="recon-row"><span>Average IAR % (Source / Imported)</span><span class="mono"><span id="rIarOrig">--</span>% / <span id="rIarImport">--</span>%</span></div>
+                    <div class="recon-row"><span>Hours with IAR difference &gt; 0.5%</span><span id="rDiffCount" class="recon-diff">0</span></div>
+                    <div style="margin-top:12px;"><strong>Top hours with biggest IAR difference</strong></div>
+                    <div id="rTopDiffs" class="mono" style="font-size:12px; margin-top:6px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-h">
+                <h2>Database Summary</h2>
+            </div>
+            <div class="card-b">
+                <div class="kpi-grid" style="margin-bottom:0;">
+                    <div class="kpi info"><div class="label">CS_KPIS</div><div class="value" id="dbCsT">0</div><div class="sub"><span id="dbCsR">0</span> rows</div></div>
+                    <div class="kpi info"><div class="label">PS_KPIS</div><div class="value" id="dbPsT">0</div><div class="sub"><span id="dbPsR">0</span> rows</div></div>
+                    <div class="kpi success"><div class="label">Total</div><div class="value" id="dbTotalT">0</div><div class="sub"><span id="dbTotalR">0</span> rows</div></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-h">
+                <h2>File Processing History</h2>
+                <span class="mono" style="font-size:12px; color: var(--text-muted);">Tracked: <span id="totalTracked">0</span></span>
+            </div>
+            <div class="card-b wide">
+                <table class="data-table" id="processedTable">
+                    <thead>
+                        <tr>
+                            <th>File</th>
+                            <th>Table</th>
+                            <th>DB</th>
+                            <th class="num">Rows</th>
+                            <th class="num">Skipped</th>
+                            <th>Status</th>
+                            <th>Processed</th>
+                            <th>Error</th>
+                        </tr>
+                    </thead>
+                    <tbody id="processedBody"></tbody>
+                </table>
+            </div>
+        </div>
+        </div>
+
+        <div id="panel-issues" class="tab-panel">
+        <h2 class="section-title">Issue tracker</h2>
+
+        <div class="def-card" style="margin-bottom:24px;">
+            <h4>Definitions</h4>
+            <div class="def-grid-3">
+                <div>
+                    <strong style="color:var(--text);">Log</strong>
+                    <p style="margin-top:4px;">A timestamped record of system actions. Used for troubleshooting and audit. Stored in a file; path shown on Technical details tab.</p>
+                </div>
+                <div>
+                    <strong style="color:var(--text);">Error</strong>
+                    <p style="margin-top:4px;">A failure during execution (e.g. connection refused, file not found). Each error has a type, message, and resolution path.</p>
+                </div>
+                <div>
+                    <strong style="color:var(--text);">Issue</strong>
+                    <p style="margin-top:4px;">A problem requiring attention. Combines: the affected file, error type, possible cause, and recommended resolution.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-bottom:24px;">
+            <div class="card-h">
+                <h2>Error reference</h2>
+                <span style="font-size:11px; color:var(--text-muted);">Click a row to filter issues below</span>
+            </div>
+            <div class="card-b">
+                <table class="error-catalog">
+                    <thead>
+                        <tr>
+                            <th>Error type</th>
+                            <th>Definition</th>
+                            <th>Possible cause</th>
+                            <th>Resolution</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="catalog-row" data-filter="filenotfound"><td class="type-cell">File Not Found</td><td>File missing on source (SFTP/U2020 NBI export)</td><td>Export not yet run, delay, or KPI not produced for this hour</td><td>Retry later; verify export schedule</td></tr>
+                        <tr class="catalog-row" data-filter="connection"><td class="type-cell">Connection Error</td><td>Cannot reach SQL Server or SFTP host</td><td>Service down, firewall, wrong host/port</td><td>Verify service running; check firewall and connection string</td></tr>
+                        <tr class="catalog-row" data-filter="constraint"><td class="type-cell">Constraint Violation</td><td>Row violates unique constraint (duplicate)</td><td>Same data already in DB</td><td>None — skipped automatically</td></tr>
+                        <tr class="catalog-row" data-filter="schema"><td class="type-cell">Schema Mismatch</td><td>CSV columns do not match table</td><td>Table structure changed or wrong CSV</td><td>Check column names; recreate table if needed</td></tr>
+                        <tr class="catalog-row" data-filter="permission"><td class="type-cell">Permission Error</td><td>DB user lacks required rights</td><td>Insufficient grants</td><td>Grant INSERT/ALTER to DB user</td></tr>
+                        <tr class="catalog-row" data-filter="datatype"><td class="type-cell">Data Type Error</td><td>Value cannot be converted to column type</td><td>Invalid format in CSV</td><td>Check CSV data; system retries automatically</td></tr>
+                        <tr class="catalog-row" data-filter="partial"><td class="type-cell">Partial Success</td><td>Some rows inserted, some failed</td><td>Mixed valid/invalid rows</td><td>Review error; check Activity Log for details</td></tr>
+                        <tr class="catalog-row" data-filter="failed"><td class="type-cell">Failed</td><td>Import did not complete for this file</td><td>See error message</td><td>Copy error; search in log file; share with support</td></tr>
+                        <tr class="catalog-row" data-filter="serverdelay"><td class="type-cell">Server Delay</td><td>Expected files not found after 3 sense attempts</td><td>U2020 export delayed, server busy, or network issue</td><td>Retry; check U2020 export schedule; verify SFTP connectivity</td></tr>
+                        <tr class="catalog-row" data-filter="timeout"><td class="type-cell">Network Timeout</td><td>SFTP or SQL operation timed out</td><td>Slow network, overloaded server</td><td>Retry; check network; increase timeout</td></tr>
+                        <tr class="catalog-row" data-filter="formaterror"><td class="type-cell">Format Error</td><td>CSV or data format invalid</td><td>Malformed file, wrong encoding</td><td>Check CSV structure; verify file integrity</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-h">
+                <h2>Detected issues</h2>
+                <div id="errorBadges"></div>
+            </div>
+            <div class="card-b">
+                <div class="filter-row">
+                    <input type="text" class="search" id="issueSearch" placeholder="Search by file name or error message...">
+                </div>
+                <div class="tabs tabs-issue">
+                    <button class="tab active" data-issue="all">All</button>
+                    <button class="tab" data-issue="filenotfound">File Not Found</button>
+                    <button class="tab" data-issue="connection">Connection</button>
+                    <button class="tab" data-issue="failed">Failed</button>
+                    <button class="tab" data-issue="partial">Partial</button>
+                    <button class="tab" data-issue="constraint">Constraint</button>
+                    <button class="tab" data-issue="schema">Schema</button>
+                    <button class="tab" data-issue="download">Download</button>
+                    <button class="tab" data-issue="import">Import</button>
+                    <button class="tab" data-issue="serverdelay">Server Delay</button>
+                </div>
+                <div id="issueList"></div>
+            </div>
+        </div>
+        </div>
+
+        <div id="panel-logs" class="tab-panel">
+        <div class="def-card" style="margin-bottom:24px;">
+            <h4>Log definition</h4>
+            <p><strong>Activity log</strong> — Real-time stream of system events (download, import, scan). Each entry has timestamp, source (Download/Import-CS/Import-PS/System), level (INFO/WARNING/ERROR), and message. Use search to filter. Copy to share with support.</p>
+            <p style="margin-top:12px;"><strong>Log file</strong> — Persistent file on disk containing the same events. Path shown on Overview tab. Open in a text editor for full trace. New file created each run.</p>
+        </div>
+
+        <div class="card" style="margin-bottom:24px;">
+            <div class="card-h">
+                <h2>Activity log</h2>
+                <div class="tabs">
+                    <button class="tab active" data-log="all">All</button>
+                    <button class="tab" data-log="info">Info</button>
+                    <button class="tab" data-log="warning">Warnings</button>
+                    <button class="tab" data-log="error">Errors only</button>
+                    <button class="tab" data-log="source-download">Download</button>
+                    <button class="tab" data-log="source-import">Import</button>
+                    <button class="tab" data-log="source-cleanup">System Cleanup</button>
+                    <button class="icon" id="btnCopyLog">Copy</button>
+                </div>
+            </div>
+            <div class="card-b logs" style="max-height:500px;">
+                <input type="text" class="search" id="logSearch" placeholder="Search log messages..." style="margin-bottom:12px; width:100%;">
+                <div id="activityLog"></div>
+            </div>
+        </div>
+        </div>
+
+        <div id="panel-details" class="tab-panel">
+        <h2 class="section-title">Overview</h2>
+        <div class="def-card" style="margin-bottom:16px;">
+            <h4>Key terms</h4>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px; font-size:12px;">
+                <div><strong>Log</strong> — Timestamped record of actions. Stored in file (path below). Used for troubleshooting.</div>
+                <div><strong>Error</strong> — Execution failure. Has type, message, and resolution. See Issue tracker tab for reference.</div>
+                <div><strong>Issue</strong> — Problem requiring attention. Includes file, error type, possible cause, and resolution.</div>
+            </div>
+        </div>
+
+        <div class="legend-box">
+            <strong>Status legend</strong>
+            <div class="legend-row"><span class="legend-dot ok"></span> OK — no action needed</div>
+            <div class="legend-row"><span class="legend-dot warn"></span> Warning — review recommended</div>
+            <div class="legend-row"><span class="legend-dot err"></span> Error — requires attention</div>
+            <div class="legend-row" style="margin-top:8px;"><strong>Duplicates Skipped</strong> = rows already in database (same content), not duplicate files. Expected behavior.</div>
+        </div>
+
+        <section class="status-bar">
+            <div class="status-bar-left">
+                <div class="status-pill" id="statusPill">
+                    <span class="live-dot" id="statusDot"></span>
+                    <span id="statusText">Idle</span>
+                </div>
+                <span class="status-phase" id="statusPhase">Sensing pipeline</span>
+                <span class="status-file" id="statusFile"></span>
+            </div>
+            <div class="status-elapsed">
+                <div class="label">Elapsed</div>
+                <div class="val" id="elapsed">--</div>
+            </div>
+        </section>
+
+        <h3 style="font-size:14px; color:var(--text-muted); margin-bottom:12px;">At a glance</h3>
+        <div class="simple-grid" style="margin-bottom:20px;">
+            <div class="simple-stat">
+                <div class="num" id="sFiles">0</div>
+                <div class="label">Files imported this run</div>
+            </div>
+            <div class="simple-stat">
+                <div class="num" id="sSuccess">0</div>
+                <div class="label">Successful</div>
+            </div>
+            <div class="simple-stat">
+                <div class="num" id="sFailed">0</div>
+                <div class="label">Failed</div>
+            </div>
+            <div class="simple-stat">
+                <div class="num" id="sRows">0</div>
+                <div class="label">New rows added to database</div>
+            </div>
+        </div>
+
+        <div class="engineer-bar" id="engineerBar">
+            <span class="engineer-label">Log file:</span>
+            <span class="log-path mono" id="logFilePath" title="">--</span>
+            <button class="btn-copy" id="btnCopyLogPath">Copy path</button>
+        </div>
+
+        <div class="card pipeline-card download-card">
+            <div class="card-h card-collapse" data-toggle="dlCard">
+                <h2>Download & Import Status</h2>
+                <span class="badge" id="downloadBadge">idle</span>
+            </div>
+            <div class="card-b" id="dlCardBody">
+                <div class="pipeline-grid">
+                    <div class="pipeline-stat">
+                        <span class="pipeline-stat-val" id="dlCsOk">0</span>
+                        <span class="pipeline-stat-lbl">CS Downloaded</span>
+                        <span class="pipeline-stat-sub">Errors: <span id="dlCsErr">0</span></span>
+                    </div>
+                    <div class="pipeline-stat">
+                        <span class="pipeline-stat-val" id="dlPsOk">0</span>
+                        <span class="pipeline-stat-lbl">PS Downloaded</span>
+                        <span class="pipeline-stat-sub">Errors: <span id="dlPsErr">0</span></span>
+                    </div>
+                    <div class="pipeline-stat success">
+                        <span class="pipeline-stat-val" id="importOk">0</span>
+                        <span class="pipeline-stat-lbl">Import success</span>
+                    </div>
+                    <div class="pipeline-stat danger">
+                        <span class="pipeline-stat-val" id="importFail">0</span>
+                        <span class="pipeline-stat-lbl">Import failed</span>
+                    </div>
+                    <div class="pipeline-stat">
+                        <span class="pipeline-stat-val" id="dlDate">--</span>
+                        <span class="pipeline-stat-lbl">Date</span>
+                    </div>
+                    <div class="pipeline-stat info">
+                        <span class="pipeline-stat-val" id="dlProgressPct">--</span>
+                        <span class="pipeline-stat-lbl">Progress</span>
+                        <span class="pipeline-stat-sub" id="dlProgressSub">downloaded / expected</span>
+                    </div>
+                </div>
+                <div class="live-table-section">
+                    <div class="live-table-label">Files downloaded (live)</div>
+                    <div class="live-table-wrap">
+                        <table class="data-table live-table" id="dlLiveTable">
+                            <thead><tr><th>File</th><th>Source</th><th>Time</th></tr></thead>
+                            <tbody id="dlLiveBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="live-table-section">
+                    <div class="live-table-label">Import activity — tables &amp; rows (live)</div>
+                    <div class="live-table-wrap">
+                        <table class="data-table live-table" id="importLiveTable">
+                            <thead><tr><th>File</th><th>Table</th><th>DB</th><th class="num">Rows</th><th>Status</th></tr></thead>
+                            <tbody id="importLiveBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="hourly-bar-container">
+                    <div class="hourly-bar-label">Files per hour folder</div>
+                    <div class="hourly-bar" id="dlHourlyBar"></div>
+                </div>
+                <div id="dlErrorsList" class="error-list"></div>
+            </div>
+        </div>
+        </div>
+    </div>
+
+    <footer class="footer-bar">
+        <div class="live">
+            <span class="live-dot" id="footerDot"></span>
+            <span id="footerStatus">Auto-refreshing</span>
+        </div>
+        <span class="product">Internal operations · <a href="https://www.yas.co.tz/" target="_blank" rel="noopener noreferrer">Corporate site</a></span>
+        <span>Press R to refresh · F to search</span>
+    </footer>
+
+    <script>
+        let lastData = null;
+        let logFilter = 'all';
+        let issueFilter = 'all';
+        let reconData = null;
+        let themeMode = 'dark';
+
+        function el(id) { return document.getElementById(id); }
+        function addEv(el, ev, fn) { (el && el.addEventListener) && el.addEventListener(ev, fn); }
+        function applyTheme(mode) {
+            themeMode = (mode === 'light') ? 'light' : 'dark';
+            document.body.classList.toggle('theme-light', themeMode === 'light');
+            document.body.classList.toggle('theme-night', false);
+            const label = el('themeToggleLabel');
+            if (label) label.textContent = themeMode === 'light' ? 'Dark mode' : 'Light mode';
+            try { localStorage.setItem('kpi_dashboard_theme', themeMode); } catch (e) {}
+        }
+        function initTheme() {
+            let saved = 'dark';
+            try { saved = localStorage.getItem('kpi_dashboard_theme') || 'dark'; } catch (e) {}
+            if (saved === 'night') saved = 'dark';
+            applyTheme(saved);
+            addEv(el('themeToggle'), 'click', () => applyTheme(themeMode === 'dark' ? 'light' : 'dark'));
+        }
+
+        function setStatus(s) {
+            const running = (s || '').toLowerCase() === 'running';
+            const err = (s || '').toLowerCase() === 'error';
+            ['liveDot','statusDot','footerDot'].forEach(id => {
+                const d = el(id);
+                if (!d) return;
+                d.className = 'live-dot' + (err ? ' error' : '');
+            });
+            const pill = el('statusPill');
+            if (pill) pill.className = 'status-pill ' + (running ? 'running' : err ? 'error' : 'idle');
+        }
+
+        const ERROR_REASONS = {
+            'File Not Found': 'Possible cause: Export not yet run, delay, or KPI not produced for this hour. Resolution: Retry later; verify export schedule.',
+            'Download': 'Some files missing on source. Possible cause: Export delay or file not yet available. Resolution: Retry; check Issue tracker for details.',
+            'Import': 'Import failures detected. Possible cause: Schema mismatch, connection, or data issues. Resolution: See Issue tracker for type and resolution.'
+        };
+
+        function updateHealthBanner(d) {
+            const compact = el('statusCompact'), chip = el('statusChip'), msg = el('statusMsg'), reason = el('statusReason'), link = el('statusLink');
+            if (!compact || !d) return;
+            const dlErrs = (d.download_cs?.errors || 0) + (d.download_ps?.errors || 0);
+            const impFail = d.files_failed || 0;
+            const dlOk = d.download_ok !== false;
+            const hasIssues = dlErrs > 0 || impFail > 0;
+
+            if (hasIssues) {
+                compact.className = 'status-compact err';
+                chip.textContent = 'Error';
+                const parts = [];
+                if (dlErrs > 0) parts.push(dlErrs + ' download error(s)');
+                if (impFail > 0) parts.push(impFail + ' import failed');
+                msg.textContent = parts.join(' · ');
+                const reasons = [];
+                if (dlErrs > 0) reasons.push(ERROR_REASONS['Download']);
+                if (impFail > 0) reasons.push(ERROR_REASONS['Import']);
+                reason.textContent = reasons.join(' ');
+                if (link) { link.style.display = ''; link.href = '#'; link.onclick = (e) => { e.preventDefault(); switchPanel('issues'); } }
+            } else if (!dlOk && d.download_status) {
+                compact.className = 'status-compact warn';
+                chip.textContent = 'Warn';
+                msg.textContent = 'Download had some errors';
+                reason.textContent = 'Import may have continued. Resolution: Check Details tab; retry download if needed.';
+                if (link) link.style.display = 'none';
+            } else {
+                compact.className = 'status-compact ok';
+                chip.textContent = 'OK';
+                msg.textContent = d.status === 'Running' ? 'Import in progress...' : 'All systems nominal';
+                reason.textContent = d.status === 'Running' ? '' : '';
+                if (link) link.style.display = 'none';
+            }
+        }
+
+        function fmtTime(iso) {
+            if (!iso) return '--';
+            try {
+                const d = new Date(iso);
+                return isNaN(d.getTime()) ? '--' : d.toLocaleString();
+            } catch (e) { return '--'; }
+        }
+        function fmtTimeShort(iso) {
+            if (!iso) return '--';
+            try {
+                const d = new Date(iso);
+                return isNaN(d.getTime()) ? '--' : d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            } catch (e) { return '--'; }
+        }
+        function relativeTime(iso) {
+            if (!iso) return '';
+            try {
+                const d = new Date(iso);
+                if (isNaN(d.getTime())) return '';
+                const sec = Math.round((d - Date.now()) / 1000);
+                const abs = Math.abs(sec);
+                if (abs < 60) return sec > 0 ? 'in a moment' : 'just now';
+                const min = Math.round(abs / 60);
+                if (min < 60) return sec > 0 ? 'in ~' + min + ' min' : min + ' min ago';
+                const hr = Math.round(min / 60);
+                if (hr < 24) return sec > 0 ? 'in ~' + hr + ' h' : hr + ' h ago';
+                const day = Math.round(hr / 24);
+                return sec > 0 ? 'in ~' + day + ' d' : day + ' d ago';
+            } catch (e) { return ''; }
+        }
+
+        function renderProgress(d) {
+            const status = d.status || 'Idle';
+            const phase = d.current_phase || 'Waiting';
+            const run = (status || '').toLowerCase() === 'running';
+            const pulse = el('progPulse');
+            const itemNow = el('progItemNow');
+            if (pulse) pulse.className = 'progress-pulse' + (run ? '' : ' waiting');
+            if (itemNow) itemNow.classList.toggle('active', run);
+            const itemSense = el('progItemSense');
+            if (itemSense) itemSense.classList.toggle('active', (d.sensing_status || '').includes('Sensing'));
+
+            // Last successful download % (fallback for both items)
+            const dc = d.download_cs || {};
+            const dp = d.download_ps || {};
+            const totalDl = (dc.downloaded ?? 0) + (dp.downloaded ?? 0);
+            const totalExp = d.download_total_expected;
+            const pctStr = totalExp && totalExp > 0 ? Math.round((totalDl / totalExp) * 100) + '%' : '';
+
+            // One-line summary
+            let summary = run ? phase : (d.sensing_status || phase || 'Idle');
+            if (summary.toLowerCase().includes('1 hour')) summary = summary.replace(/1 hour\(s\)?/gi, '5 min');
+            if (el('progSummary')) el('progSummary').textContent = run ? summary : (summary + (summary ? ' · ' : '') + 'Next sense in 5 min');
+            if (el('progRowsSummary')) el('progRowsSummary').textContent = (d.rows_inserted ?? 0).toLocaleString();
+            if (el('progSenseSummary')) el('progSenseSummary').textContent = (d.sense_files_found ?? 0).toLocaleString();
+            let nowLabel = run ? phase : (phase || 'Idle');
+            if (!run && d.sensing_status) nowLabel = d.sensing_status;
+            if (nowLabel.toLowerCase().includes('1 hour')) nowLabel = nowLabel.replace(/1 hour\(s\)?/gi, '5 min');
+            if (el('progNow')) el('progNow').textContent = nowLabel;
+            let elapsedSub = run && d.elapsed_time ? 'Elapsed: ' + d.elapsed_time : '';
+            if (!run && !elapsedSub) {
+                if (phase.toLowerCase().includes('cycle completed') || phase.toLowerCase().includes('completed')) {
+                    elapsedSub = 'Next sense in 5 min';
+                } else if (phase.toLowerCase().includes('no files') || phase.toLowerCase().includes('recheck')) {
+                    elapsedSub = 'Rechecking server in 5 min';
+                } else {
+                    elapsedSub = 'Sensing pipeline';
+                }
+            }
+            if (el('progElapsedRel')) el('progElapsedRel').textContent = pctStr ? 'Last success: ' + pctStr : '';
+
+            // Coming — hour folders scanned, files found
+            const hoursChecked = d.sense_hours_checked || [];
+            const fbh = d.sense_files_by_hour || {};
+            if (el('progSenseHours')) el('progSenseHours').textContent = hoursChecked.length ? hoursChecked.map(h => h + ':00').join(', ') : '--';
+            if (el('progSenseFilesFound')) el('progSenseFilesFound').textContent = (d.sense_files_found ?? 0).toLocaleString();
+            if (el('progSenseRel')) el('progSenseRel').textContent = d.last_sense_at ? relativeTime(d.last_sense_at) : '';
+            if (el('progSenseRel2')) el('progSenseRel2').textContent = (d.sense_files_found ?? 0) > 0 ? 'Ready to download' : '';
+
+            // Going — current file hitting SQL
+            if (el('progCurrentFile')) el('progCurrentFile').textContent = d.current_file || '--';
+            if (el('progRowsLive')) el('progRowsLive').textContent = (d.rows_inserted ?? 0).toLocaleString();
+
+            // Next sense
+            const nextStep = d.next_step || '';
+            const nextAt = d.next_step_at || '';
+            const nextStepLabel = nextStep === 'Download' ? 'Next sense' : (nextStep === 'Import' ? 'Import' : nextStep || '--');
+            const nextAtLabel = nextAt ? fmtTime(nextAt) : '--';
+            if (el('progNextAt')) el('progNextAt').textContent = nextAtLabel;
+            const nextRel = nextAt ? relativeTime(nextAt) : '';
+            if (el('progNextRel')) el('progNextRel').textContent = (nextRel && nextRel.startsWith('in') ? nextRel : '');
+
+            // When — Last download (timestamp)
+            if (el('progLastDl')) el('progLastDl').textContent = d.last_download_at ? fmtTime(d.last_download_at) : '--';
+            if (el('progLastDlRel')) el('progLastDlRel').textContent = d.last_download_at ? relativeTime(d.last_download_at) : '';
+
+            // When — Last import (timestamp)
+            if (el('progLastImp')) el('progLastImp').textContent = d.last_import_at ? fmtTime(d.last_import_at) : '--';
+            if (el('progLastImpRel')) el('progLastImpRel').textContent = d.last_import_at ? relativeTime(d.last_import_at) : '';
+
+            // Last data in DB (slot) — e.g. 2026-02-04 13:00, next import 14:00+
+            const ft = d.file_tracking || {};
+            const lastDb = ft.last_db_import_time;
+            const lastSlot = ft.last_imported_slot;
+            const lastDbVal = lastSlot || fmtTime(lastDb) || '--';
+            if (el('progLastDb')) el('progLastDb').textContent = lastDbVal;
+            if (el('progLastDbRel')) el('progLastDbRel').textContent = lastDb ? relativeTime(lastDb) : '';
+            // Last imported hour (short format, e.g. 13:00)
+            if (el('progLastHour')) el('progLastHour').textContent = lastSlot ? (lastSlot.split(' ').pop() || '--') : '--';
+            // Next slot (hour+1)
+            let nextSlot = '--';
+            if (lastSlot) {
+                const m = lastSlot.match(/(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):00/);
+                if (m) {
+                    const hr = parseInt(m[4], 10);
+                    nextSlot = ((hr + 1) % 24).toString().padStart(2, '0') + ':00+';
+                }
+            }
+            if (el('progNextSlot')) el('progNextSlot').textContent = nextSlot;
+        }
+
+        function renderKpis(d) {
+            if (!d) return;
+            renderProgress(d);
+            updateHealthBanner(d);
+            if (el('sFiles')) el('sFiles').textContent = (d.files_processed || 0).toLocaleString();
+            if (el('sSuccess')) el('sSuccess').textContent = (d.files_successful || 0).toLocaleString();
+            if (el('sFailed')) el('sFailed').textContent = (d.files_failed || 0).toLocaleString();
+            if (el('sRows')) el('sRows').textContent = (d.rows_inserted || 0).toLocaleString();
+            el('cycleNum').textContent = d.cycle_number || 0;
+            el('lastUpdate').textContent = d.last_update ? new Date(d.last_update).toLocaleTimeString() : '--';
+            el('statusText').textContent = d.status || 'Idle';
+            el('statusPhase').textContent = (d.current_phase || '') || (d.status === 'Running' ? 'In progress' : 'Sensing pipeline');
+            el('statusFile').textContent = d.current_file ? d.current_file : '';
+            el('elapsed').textContent = d.elapsed_time || '--';
+
+            el('kFiles').textContent = (d.files_processed || 0).toLocaleString();
+            el('kOk').textContent = (d.files_successful || 0).toLocaleString();
+            el('kFail').textContent = (d.files_failed || 0).toLocaleString();
+            el('kRows').textContent = (d.rows_inserted || 0).toLocaleString();
+            el('kDup').textContent = (d.rows_skipped_duplicates || 0).toLocaleString();
+            el('kConstraint').textContent = (d.rows_skipped_constraints || 0).toLocaleString();
+            el('kTables').textContent = d.tables_created || 0;
+            el('kCsPs').textContent = (d.cs_files_processed || 0) + ' / ' + (d.ps_files_processed || 0);
+            el('csFound').textContent = d.cs_files_found || 0;
+            el('psFound').textContent = d.ps_files_found || 0;
+            el('kSkipped').textContent = d.files_skipped_already_processed || 0;
+
+            const ft = d.file_tracking || {};
+            el('trackedOk').textContent = ft.tracked_successful ?? 0;
+            el('trackedFail').textContent = ft.tracked_failed ?? 0;
+            el('trackedRows').textContent = (ft.total_rows_tracked ?? 0).toLocaleString();
+            el('totalTracked').textContent = ft.total_tracked ?? 0;
+
+            const h = d.import_health || {};
+            el('hRate').textContent = (h.avg_success_rate != null ? h.avg_success_rate : 100).toFixed(1) + '%';
+            el('hFiles').textContent = h.last_24h_files ?? 0;
+            el('hOk').textContent = h.last_24h_successful ?? 0;
+            el('hPartial').textContent = h.last_24h_partial ?? 0;
+            el('hFail').textContent = h.last_24h_failed ?? 0;
+            el('hRows').textContent = (h.last_24h_rows ?? 0).toLocaleString();
+            if (el('hTablesDropped')) el('hTablesDropped').textContent = (h.last_24h_tables_dropped ?? 0);
+            const kpiRate = el('kpiRate');
+            if (kpiRate) {
+                const r = h.avg_success_rate != null ? h.avg_success_rate : 100;
+                kpiRate.className = 'kpi ' + (r >= 95 ? 'success' : r >= 80 ? 'warn' : 'danger');
+            }
+
+            const db = d.database_statistics || {};
+            const cs = db.cs_kpis || {};
+            const ps = db.ps_kpis || {};
+            el('dbCsT').textContent = cs.tables ?? 0;
+            el('dbCsR').textContent = (cs.total_rows ?? 0).toLocaleString();
+            el('dbPsT').textContent = ps.tables ?? 0;
+            el('dbPsR').textContent = (ps.total_rows ?? 0).toLocaleString();
+            el('dbTotalT').textContent = (cs.tables || 0) + (ps.tables || 0);
+            el('dbTotalR').textContent = ((cs.total_rows || 0) + (ps.total_rows || 0)).toLocaleString();
+
+            const dl = d.download_status || 'idle';
+            const dc = d.download_cs || {};
+            const dp = d.download_ps || {};
+            if (el('dlStatus')) el('dlStatus').textContent = dl;
+            if (el('dlCsOk')) el('dlCsOk').textContent = (dc.downloaded ?? 0).toLocaleString();
+            if (el('dlCsErr')) el('dlCsErr').textContent = dc.errors ?? 0;
+            if (el('dlPsOk')) el('dlPsOk').textContent = (dp.downloaded ?? 0).toLocaleString();
+            if (el('dlPsErr')) el('dlPsErr').textContent = dp.errors ?? 0;
+            if (el('dlDate')) el('dlDate').textContent = d.download_date || '--';
+            const totalDl = (dc.downloaded ?? 0) + (dp.downloaded ?? 0);
+            const totalExp = d.download_total_expected;
+            if (el('dlProgressPct')) {
+                if (totalExp && totalExp > 0) {
+                    const pct = Math.round((totalDl / totalExp) * 100);
+                    el('dlProgressPct').textContent = pct + '%';
+                } else {
+                    el('dlProgressPct').textContent = totalDl ? '--' : '0%';
+                }
+            }
+            if (el('dlProgressSub')) el('dlProgressSub').textContent = totalExp ? totalDl + ' / ' + totalExp + ' files' : '';
+            const recent = d.download_recent_files || [];
+            const dlBody = el('dlLiveBody');
+            if (dlBody) {
+                if (recent.length === 0) {
+                    dlBody.innerHTML = '<tr><td colspan="3" class="empty">No files downloaded yet</td></tr>';
+                } else {
+                    function esc(s) { return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
+                    dlBody.innerHTML = recent.slice(-15).reverse().map(function(r) {
+                        const t = r.time ? new Date(r.time).toLocaleTimeString() : '--';
+                        const f = esc(r.file || '?');
+                        const src = esc(r.source || '--');
+                        return '<tr><td class="mono" title="' + f + '">' + f + '</td><td>' + src + '</td><td>' + t + '</td></tr>';
+                    }).join('');
+                }
+            }
+            const hist = d.file_history || [];
+            const run = (d.status || '').toLowerCase() === 'running';
+            const curFile = d.current_file || '';
+            const impBody = el('importLiveBody');
+            if (impBody) {
+                let rows = hist.slice(-12).reverse().map(function(h) {
+                    const fname = h.file_name || h.file || '?';
+                    const fn = escapeHtml(fname);
+                    const tbl = escapeHtml(h.table_name || '-');
+                    const dbVal = escapeHtml(h.database || '-');
+                    const rc = (h.rows_inserted ?? 0).toLocaleString();
+                    const st = escapeHtml(h.status || 'ok');
+                    const isCur = (fname === curFile) && run;
+                    return '<tr' + (isCur ? ' class="live-current"' : '') + '><td class="mono">' + fn + '</td><td>' + tbl + '</td><td>' + dbVal + '</td><td class="num">' + rc + '</td><td>' + st + '</td></tr>';
+                });
+                if (run && curFile && !hist.some(h => (h.file_name || h.file) === curFile)) {
+                    rows.unshift('<tr class="live-current"><td class="mono">' + escapeHtml(curFile) + '</td><td>--</td><td>--</td><td class="num">...</td><td>Importing</td></tr>');
+                }
+                impBody.innerHTML = rows.length ? rows.join('') : '<tr><td colspan="5" class="empty">No import activity yet</td></tr>';
+            }
+            const moved = (dc.moved ?? 0) + (dp.moved ?? 0);
+            if (el('dlMoved')) el('dlMoved').textContent = moved.toLocaleString();
+            const dlBadge = el('downloadBadge');
+            if (dlBadge) {
+                dlBadge.textContent = dl;
+                dlBadge.className = 'badge ' + (d.download_ok ? 'ok' : 'fail');
+            }
+            const h1 = dc.hourly || {};
+            const h2 = dp.hourly || {};
+            const hrs = [...new Set([...Object.keys(h1), ...Object.keys(h2)])].sort();
+            const hourlyBar = el('dlHourlyBar');
+            if (hourlyBar) {
+                hourlyBar.innerHTML = hrs.length ? hrs.map(h => {
+                    const total = (h1[h]||0) + (h2[h]||0);
+                    return '<span class="hourly-chip"><span>' + h + '</span><span class="val">' + total + '</span></span>';
+                }).join('') : '<span class="hourly-chip"><span>--</span></span>';
+            }
+            const errList = el('dlErrorsList');
+            if (errList) {
+                const raw = [...(dc.errors_list || []), ...(dp.errors_list || [])].slice(0, 20);
+                const errs = raw.map(e => typeof e === 'string' ? { file: e, error_type: '', error_msg: '' } : e);
+                errList.innerHTML = errs.length ? errs.map(e => '<div class="error-list-item"><span class="mono">' + escapeHtml(e.file || e) + '</span>' + (e.error_type ? ' <span class="badge fail">' + escapeHtml(e.error_type) + '</span>' : '') + '</div>').join('') : '';
+            }
+            if (el('importBadge')) {
+                const impBadge = el('importBadge');
+                const run = (d.status || '').toLowerCase() === 'running';
+                impBadge.textContent = run ? 'Running' : d.files_failed > 0 ? 'With errors' : 'Idle';
+                impBadge.className = 'badge ' + (run ? 'ok' : d.files_failed > 0 ? 'partial' : 'ok');
+            }
+            if (el('importPhase')) el('importPhase').textContent = d.current_phase || 'Waiting';
+            if (el('importOk')) el('importOk').textContent = (d.files_successful ?? 0).toLocaleString();
+            if (el('importFail')) el('importFail').textContent = (d.files_failed ?? 0).toLocaleString();
+            if (el('importRows')) el('importRows').textContent = (d.rows_inserted ?? 0).toLocaleString();
+            if (el('importDup')) el('importDup').textContent = (d.rows_skipped_duplicates ?? 0).toLocaleString();
+            const impFile = el('importCurrentFile');
+            if (impFile) impFile.textContent = d.current_file ? 'Current: ' + d.current_file : '';
+            const logPathEl = el('logFilePath');
+            if (logPathEl) {
+                const lp = d.log_file || '';
+                logPathEl.textContent = lp || '--';
+                logPathEl.title = lp || 'Log file path';
+            }
+        }
+
+        function getErrorInfo(type) {
+            const map = {
+                'File Not Found': { def: 'File missing on source (SFTP/U2020 NBI export)', cause: 'Export not yet run, delay, or KPI not produced for this hour', res: 'Retry later; verify export schedule; check if file ID is active' },
+                'Connection Error': { def: 'Cannot reach SQL Server or SFTP host', cause: 'Service down, firewall, wrong host/port', res: 'Verify service is running; check firewall and connection settings' },
+                'Timeout': { def: 'Network or operation timed out', cause: 'Slow network, overloaded server, large file', res: 'Retry; check network; increase timeout if needed' },
+                'Constraint Violation': { def: 'Row violates unique constraint (duplicate)', cause: 'Same data already exists in database', res: 'No action — skipped automatically' },
+                'Schema Mismatch': { def: 'CSV columns do not match table structure', cause: 'Table schema changed or wrong CSV file', res: 'Check column names; recreate table if needed' },
+                'Permission Error': { def: 'Database or SFTP user lacks required rights', cause: 'Insufficient grants', res: 'Ask DBA/ops to grant required permissions' },
+                'Data Type Error': { def: 'Value cannot be converted to column type', cause: 'Invalid format in CSV data', res: 'Check CSV format; system retries automatically' },
+                'Partial Success': { def: 'Some rows inserted, some failed', cause: 'Mixed valid and invalid rows in file', res: 'Review error; check Activity Log tab for details' },
+                'Failed': { def: 'Import or download did not complete', cause: 'See error message', res: 'Copy error; search in log file; share with support' },
+                'Server Delay': { def: 'Expected files not found after 3 sense attempts', cause: 'U2020 export delayed, server busy, or network issue', res: 'Retry; check U2020 export schedule; verify SFTP connectivity' },
+                'Network Timeout': { def: 'SFTP or SQL operation timed out', cause: 'Slow network, overloaded server', res: 'Retry; check network; increase timeout' },
+                'Format Error': { def: 'CSV or data format invalid', cause: 'Malformed file, wrong encoding', res: 'Check CSV structure; verify file integrity' },
+                'Other Error': { def: 'Uncategorized failure', cause: 'See error message', res: 'Open log file; search for this error; share with support' }
+            };
+            return map[type] || { def: 'Unknown error type', cause: 'See error message', res: 'Open log file and search for this error' };
+        }
+
+        const SEVERITY_ORDER = { 'Connection Error': 0, 'Timeout': 1, 'Server Delay': 2, 'Network Timeout': 3, 'Permission Error': 4, 'Schema Mismatch': 5, 'Data Type Error': 6, 'Format Error': 7, 'Failed': 8, 'Partial Success': 9, 'File Not Found': 10, 'Constraint Violation': 11, 'Other Error': 12 };
+
+        function renderIssues(d) {
+            const list = el('issueList');
+            const search = (el('issueSearch') || {}).value || '';
+            const q = search.toLowerCase();
+            let issues = [];
+            const seen = new Set();
+
+            (d.failed_files || []).forEach(f => {
+                const key = (f.file || '') + '|' + (f.timestamp || '') + '|' + (f.error || '');
+                if (seen.has(key)) return;
+                seen.add(key);
+                issues.push({ file: f.file, error: f.error, error_type: f.error_type || 'Other Error', timestamp: f.timestamp, severity: 'error', rows: null, source: f.source || 'Import' });
+            });
+            (d.download_errors || []).forEach(f => {
+                const key = (f.file || '') + '|' + (f.timestamp || '') + '|' + (f.error || '');
+                if (seen.has(key)) return;
+                seen.add(key);
+                issues.push({ file: f.file, error: f.error, error_type: f.error_type || 'Other Error', timestamp: f.timestamp, severity: f.error_type === 'File Not Found' ? 'warn' : 'error', rows: null, source: f.source || 'Download' });
+            });
+            (d.file_tracking || {}).recent_files || [].forEach(f => {
+                if (f.status === 'Partial' || f.status === 'Failed') {
+                    const key = f.file_name + '|' + (f.processed_at || '');
+                    if (seen.has(key)) return;
+                    seen.add(key);
+                    issues.push({
+                        file: f.file_name,
+                        error: f.error_message || (f.status === 'Partial' ? 'Partial success' : 'Failed'),
+                        error_type: f.status === 'Partial' ? 'Partial Success' : 'Failed',
+                        timestamp: f.processed_at,
+                        severity: f.status === 'Partial' ? 'warn' : 'error',
+                        rows: f.rows_inserted,
+                        source: 'Import'
+                    });
+                }
+            });
+
+            let filtered = issues;
+            if (issueFilter !== 'all') {
+                const k = issueFilter.toLowerCase();
+                filtered = filtered.filter(i => {
+                    const t = (i.error_type || '').toLowerCase();
+                    const e = (i.error || '').toLowerCase();
+                    if (k === 'filenotfound') return t.includes('file not found') || e.includes('not found');
+                    if (k === 'failed') return t === 'failed';
+                    if (k === 'partial') return t.includes('partial');
+                    if (k === 'constraint') return t.includes('constraint') || e.includes('constraint');
+                    if (k === 'connection') return t.includes('connection') || e.includes('connection');
+                    if (k === 'schema') return t.includes('schema') || e.includes('column') || e.includes('table');
+                    if (k === 'permission') return t.includes('permission') || e.includes('access');
+                    if (k === 'datatype') return t.includes('data type') || e.includes('conversion');
+                    if (k === 'download') return (i.source || '').toLowerCase().includes('download');
+                    if (k === 'import') return (i.source || '').toLowerCase().includes('import');
+                    if (k === 'serverdelay') return t.includes('server delay') || t.includes('serverdelay');
+                    if (k === 'timeout') return t.includes('timeout');
+                    if (k === 'formaterror') return t.includes('format error');
+                    return true;
+                });
+            }
+            if (q) filtered = filtered.filter(i =>
+                [i.file, i.error, i.error_type, i.source].some(s => (s || '').toLowerCase().includes(q))
+            );
+
+            filtered.sort((a, b) => {
+                const sa = SEVERITY_ORDER[a.error_type] ?? 99;
+                const sb = SEVERITY_ORDER[b.error_type] ?? 99;
+                if (sa !== sb) return sa - sb;
+                const ta = a.timestamp || '';
+                const tb = b.timestamp || '';
+                return tb.localeCompare(ta);
+            });
+
+            if (filtered.length === 0) {
+                list.innerHTML = '<div class="empty" style="padding:40px;">No problems found. Everything is working correctly.</div>';
+                return;
+            }
+            const items = filtered;
+            list.innerHTML = items.map((i) => {
+                const info = getErrorInfo(i.error_type || 'Other Error');
+                const copyPayload = [i.file, i.error, i.error_type].filter(Boolean).join(' | ');
+                const safeCopy = copyPayload.replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                return '<div class="issue ' + i.severity + '">' +
+                    '<div class="issue-head"><span class="issue-file">' + escapeHtml(i.file) + '</span>' +
+                    '<span class="source-tag">' + escapeHtml(i.source || '') + '</span>' +
+                    '<span class="badge fail">' + escapeHtml(i.error_type || 'Error') + '</span>' +
+                    '<span class="issue-actions"><button class="btn-copy issue-copy" data-copy="' + safeCopy + '" title="Copy error">Copy</button></span>' +
+                    '<span class="issue-time">' + (i.timestamp ? new Date(i.timestamp).toLocaleString() : '') + '</span></div>' +
+                    '<div class="issue-msg">' + escapeHtml(i.error) + '</div>' +
+                    (i.rows != null ? '<div class="issue-msg">Rows inserted: ' + i.rows + '</div>' : '') +
+                    '<div class="issue-detail">' +
+                    '<div class="row"><span class="k">Definition</span><span class="v">' + escapeHtml(info.def) + '</span></div>' +
+                    '<div class="row"><span class="k">Possible cause</span><span class="v">' + escapeHtml(info.cause) + '</span></div>' +
+                    '<div class="row"><span class="k">Resolution</span><span class="v">' + escapeHtml(info.res) + '</span></div>' +
+                    '</div></div>';
+            }).join('');
+            list.querySelectorAll('.issue-copy').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    let t = btn.getAttribute('data-copy') || '';
+                    t = t.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+                    navigator.clipboard.writeText(t).then(() => { el('footerStatus').textContent = 'Error details copied'; });
+                });
+            });
+        }
+
+        function escapeHtml(s) {
+            if (s == null) return '';
+            const d = document.createElement('div');
+            d.textContent = s;
+            return d.innerHTML;
+        }
+
+        function renderErrorBadges(d) {
+            const es = d.error_summary || {};
+            const arr = Object.entries(es);
+            const div = el('errorBadges');
+            if (arr.length === 0) {
+                div.innerHTML = '<span class="badge ok">No errors</span>';
+                return;
+            }
+            div.innerHTML = arr.map(([t, c]) => '<span class="badge fail">' + escapeHtml(t) + ' ' + c + '</span>').join(' ');
+        }
+
+        function renderFileHistory(d) {
+            const list = el('fileHistory');
+            if (!list) return;
+            const hist = (d.file_history || []).slice().reverse().slice(0, 30);
+            const search = (el('issueSearch') || {}).value || '';
+            const q = search.toLowerCase();
+            let items = hist;
+            if (q) items = items.filter(h => (h.file || '').toLowerCase().includes(q));
+
+            if (items.length === 0) {
+                list.innerHTML = '<div class="empty">No files yet</div>';
+                return;
+            }
+            list.innerHTML = items.map(h => {
+                const tot = (h.rows_inserted || 0) + (h.rows_skipped || 0);
+                const pct = tot ? ((h.rows_inserted || 0) / tot * 100).toFixed(1) : 0;
+                const cls = h.status === 'Success' ? 'ok' : h.status === 'Partial' ? 'partial' : 'fail';
+                return '<div class="log-line"><span class="log-ts">' + (h.timestamp ? new Date(h.timestamp).toLocaleTimeString() : '') + '</span>' +
+                    '<span class="badge ' + cls + '">' + escapeHtml(h.status) + '</span>' +
+                    '<span class="log-msg">' + escapeHtml(h.file) + ' +' + (h.rows_inserted || 0) + (h.rows_skipped ? ' skip ' + h.rows_skipped : '') + ' (' + pct + '%)</span></div>';
+            }).join('');
+        }
+
+        function renderProcessedTable(d) {
+            const files = (d.file_tracking || {}).recent_files || [];
+            const tbody = el('processedBody');
+            if (files.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" class="empty">No files tracked</td></tr>';
+                return;
+            }
+            tbody.innerHTML = files.map(f => {
+                const cls = (f.status || '').toLowerCase();
+                const badge = cls === 'success' ? 'ok' : cls === 'partial' ? 'partial' : 'fail';
+                return '<tr><td class="mono">' + escapeHtml(f.file_name) + '</td><td>' + escapeHtml(f.table_name || '-') + '</td><td>' + escapeHtml(f.database || '-') + '</td>' +
+                    '<td class="num">' + (f.rows_inserted ?? 0) + '</td><td class="num">' + (f.rows_skipped ?? 0) + '</td>' +
+                    '<td><span class="badge ' + badge + '">' + escapeHtml(f.status || '-') + '</span></td>' +
+                    '<td class="mono">' + (f.processed_at ? new Date(f.processed_at).toLocaleString() : '-') + '</td>' +
+                    '<td class="mono" style="max-width:200px; overflow:hidden; text-overflow:ellipsis;" title="' + escapeHtml(f.error_message || '') + '">' + escapeHtml((f.error_message || '-').slice(0, 80)) + '</td></tr>';
+            }).join('');
+        }
+
+        function renderLog(d) {
+            let activities = (d.activity_log || []).slice().reverse();
+            if (logFilter === 'info' || logFilter === 'warning' || logFilter === 'error')
+                activities = activities.filter(a => (a.level || '').toLowerCase() === logFilter);
+            else if (logFilter === 'source-download')
+                activities = activities.filter(a => (a.source || '').toLowerCase().includes('download'));
+            else if (logFilter === 'source-import')
+                activities = activities.filter(a => (a.source || '').toLowerCase().includes('import'));
+            else if (logFilter === 'source-cleanup')
+                activities = activities.filter(a => (a.source || '').toLowerCase().includes('cleanup'));
+            const logQ = (el('logSearch') && el('logSearch').value || '').toLowerCase();
+            if (logQ) activities = activities.filter(a =>
+                [(a.message || ''), (a.source || '')].some(s => s.toLowerCase().includes(logQ))
+            );
+            const div = el('activityLog');
+            if (activities.length === 0) {
+                div.innerHTML = '<div class="empty">No log entries</div>';
+                return;
+            }
+            div.innerHTML = activities.map(a => {
+                const ts = a.timestamp ? new Date(a.timestamp).toLocaleTimeString() : '';
+                const tsFull = a.timestamp ? new Date(a.timestamp).toISOString() : '';
+                const lvl = (a.level || 'INFO').toUpperCase().replace(/\s+/g, '');
+                const src = (a.source || 'System').toLowerCase().replace(/\s+/g, '-');
+                const srcClass = src.includes('download') ? 'download' : src.includes('import-cs') ? 'import-cs' : src.includes('import-ps') ? 'import-ps' : 'system';
+                return '<div class="log-line"><span class="log-ts" title="' + escapeHtml(tsFull) + '">' + ts + '</span>' +
+                    '<span class="source-tag ' + srcClass + '">' + escapeHtml(a.source || 'System') + '</span>' +
+                    '<span class="log-lvl ' + lvl + '">' + lvl + '</span><span class="log-msg">' + escapeHtml(a.message || '') + '</span></div>';
+            }).join('');
+        }
+
+        function renderRecon(r) {
+            reconData = r;
+            const empty = el('reconEmpty');
+            const content = el('reconContent');
+            if (!r || !r.ok) {
+                empty.style.display = 'block';
+                content.style.display = 'none';
+                empty.textContent = r && r.error ? r.error : 'No reconciliation data';
+                return;
+            }
+            empty.style.display = 'none';
+            content.style.display = 'block';
+            const rc = r.row_counts || {};
+            const ts = r.time_slots || {};
+            const iar = r.incoming_answer_rate || {};
+            el('rOrig').textContent = (rc.original ?? 0).toLocaleString();
+            el('rImport').textContent = (rc.automated ?? 0).toLocaleString();
+            el('rSlotsOrig').textContent = ts.original ?? 0;
+            el('rSlotsImport').textContent = ts.automated ?? 0;
+            const miss = (ts.missing_from_import || []).join(', ') || 'None';
+            el('rMissing').textContent = miss;
+            el('rMissing').className = miss !== 'None' ? 'recon-missing' : '';
+            el('rIarOrig').textContent = iar.mean_original != null ? iar.mean_original : '--';
+            el('rIarImport').textContent = iar.mean_automated != null ? iar.mean_automated : '--';
+            el('rDiffCount').textContent = iar.slots_with_discrepancy ?? 0;
+            const top = (iar.top_discrepancies || []).slice(0, 10);
+            el('rTopDiffs').innerHTML = top.length ? top.map(x =>
+                '<div class="recon-row"><span>' + escapeHtml(x.slot) + '</span><span>Orig ' + x.original + '% / Imp ' + x.automated + '% (diff ' + x.diff + '%)</span></div>'
+            ).join('') : '<div class="empty">None</div>';
+        }
+
+        function fetchRecon() {
+            fetch('/api/reconciliation')
+                .then(r => r.json())
+                .then(renderRecon)
+                .catch(e => { renderRecon({ ok: false, error: String(e.message) }); });
+        }
+
+        function update(d) {
+            lastData = d;
+            setStatus(d.status);
+            renderKpis(d);
+            renderErrorBadges(d);
+            renderIssues(d);
+            renderFileHistory(d);
+            renderProcessedTable(d);
+            renderLog(d);
+
+            // Modern overview (UI-only)
+            try {
+                const dlErrs = (d.download_cs?.errors || 0) + (d.download_ps?.errors || 0);
+                const impFail = d.files_failed || 0;
+                const totalErrs = dlErrs + impFail;
+                if (el('opsLastRef')) el('opsLastRef').textContent = new Date().toLocaleTimeString();
+                if (el('opsNow')) el('opsNow').textContent = (d.status || 'Idle');
+                if (el('opsNowSub')) el('opsNowSub').textContent = (d.current_phase || d.sensing_status || '—');
+                if (el('opsFiles')) el('opsFiles').textContent = (d.files_processed ?? 0).toLocaleString();
+                if (el('opsRows')) el('opsRows').textContent = (d.rows_inserted ?? 0).toLocaleString();
+                if (el('opsErrs')) el('opsErrs').textContent = (totalErrs ?? 0).toLocaleString();
+
+                const dc = d.download_cs || {};
+                const dp = d.download_ps || {};
+                const totalDl = (dc.downloaded ?? 0) + (dp.downloaded ?? 0);
+                const totalExp = d.download_total_expected;
+                const pctDl = totalExp && totalExp > 0 ? Math.max(0, Math.min(100, Math.round((totalDl / totalExp) * 100))) : 0;
+                const ok = d.files_successful ?? 0;
+                const fail = d.files_failed ?? 0;
+                const denom = ok + fail;
+                const pctImp = denom > 0 ? Math.max(0, Math.min(100, Math.round((ok / denom) * 100))) : 0;
+
+                const rDl = el('ringDl'); if (rDl) rDl.style.setProperty('--pct', String(pctDl));
+                const rImp = el('ringImp'); if (rImp) rImp.style.setProperty('--pct', String(pctImp));
+                if (el('ringDlPct')) el('ringDlPct').textContent = pctDl + '%';
+                if (el('ringImpPct')) el('ringImpPct').textContent = pctImp + '%';
+                if (el('opsDlSum')) el('opsDlSum').textContent = `${(totalDl ?? 0).toLocaleString()} / ${(totalExp ?? 0).toLocaleString()}`;
+                if (el('opsDlCs')) el('opsDlCs').textContent = (dc.downloaded ?? 0).toLocaleString();
+                if (el('opsDlPs')) el('opsDlPs').textContent = (dp.downloaded ?? 0).toLocaleString();
+
+                const bars = el('opsHourBars');
+                if (bars) {
+                    const byHour = d.sense_files_by_hour || {};
+                    const hours = (d.sense_hours_checked && d.sense_hours_checked.length) ? d.sense_hours_checked.slice() : Object.keys(byHour);
+                    const ordered = hours.slice().sort((a,b) => parseInt(a,10) - parseInt(b,10));
+                    const values = ordered.map(h => (byHour[h] ?? 0));
+                    const maxV = Math.max(1, ...values);
+                    bars.innerHTML = ordered.map((h, i) => {
+                        const v = values[i] ?? 0;
+                        const pct = Math.max(6, Math.round((v / maxV) * 100));
+                        return `<div class="hbar" title="${h}:00 — ${v} file(s)"><small>${h}</small><span style="height:${pct}%;"></span></div>`;
+                    }).join('');
+                }
+
+                // sparkline from browser-side history (fast, no backend change)
+                const key = 'kpi_dash_hist_v1';
+                const raw = localStorage.getItem(key);
+                const arr = raw ? JSON.parse(raw) : [];
+                arr.push({ t: Date.now(), rows: (d.rows_inserted ?? 0) });
+                while (arr.length > 30) arr.shift();
+                localStorage.setItem(key, JSON.stringify(arr));
+                drawSpark('opsSpark', arr.map(x => x.rows));
+            } catch (e) {}
+        }
+
+        function drawSpark(canvasId, series) {
+            const c = el(canvasId);
+            if (!c || !c.getContext) return;
+            const ctx = c.getContext('2d');
+            const w = c.width, h = c.height;
+            ctx.clearRect(0, 0, w, h);
+            const data = (series || []).slice(-30);
+            if (!data.length) return;
+            const min = Math.min(...data);
+            const max = Math.max(...data);
+            const span = Math.max(1, max - min);
+            const padX = 10, padY = 10;
+            const iw = w - padX * 2;
+            const ih = h - padY * 2;
+            const xStep = data.length > 1 ? iw / (data.length - 1) : iw;
+            const yOf = (v) => padY + ih - ((v - min) / span) * ih;
+
+            ctx.beginPath();
+            ctx.moveTo(padX, padY + ih);
+            data.forEach((v, i) => ctx.lineTo(padX + i * xStep, yOf(v)));
+            ctx.lineTo(padX + (data.length - 1) * xStep, padY + ih);
+            ctx.closePath();
+            const grad = ctx.createLinearGradient(0, padY, 0, padY + ih);
+            grad.addColorStop(0, 'rgba(10,63,142,0.26)');
+            grad.addColorStop(1, 'rgba(10,63,142,0.02)');
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            ctx.beginPath();
+            data.forEach((v, i) => {
+                const x = padX + i * xStep;
+                const y = yOf(v);
+                if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            });
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = 'rgba(78,135,209,0.95)';
+            ctx.stroke();
+
+            const lx = padX + (data.length - 1) * xStep;
+            const ly = yOf(data[data.length - 1]);
+            ctx.beginPath();
+            ctx.arc(lx, ly, 3.4, 0, Math.PI * 2);
+            ctx.fillStyle = '#f5d20a';
+            ctx.fill();
+        }
+
+        function fetchStats() {
+            fetch('/api/stats')
+                .then(r => r.json())
+                .then(data => {
+                    update(data);
+                    el('footerStatus').textContent = 'Updated ' + new Date().toLocaleTimeString();
+                })
+                .catch(e => {
+                    el('footerStatus').textContent = 'Fetch error';
+                    setStatus('error');
+                });
+        }
+
+        function switchPanel(panel) {
+            const tab = document.querySelector('.main-tab[data-panel="' + panel + '"]');
+            if (tab) tab.click();
+        }
+        function syncYasNav(panel) {
+            document.querySelectorAll('.yas-nav-link').forEach(a => {
+                a.classList.toggle('active', a.dataset.panel === panel);
+            });
+        }
+        document.querySelectorAll('.yas-nav-link').forEach(a => {
+            a.addEventListener('click', (e) => {
+                e.preventDefault();
+                const panel = a.dataset.panel;
+                if (panel) switchPanel(panel);
+            });
+        });
+        document.querySelectorAll('.main-tab').forEach(t => {
+            t.addEventListener('click', () => {
+                document.querySelectorAll('.main-tab').forEach(x => x.classList.remove('active'));
+                t.classList.add('active');
+                const panel = t.dataset.panel;
+                syncYasNav(panel);
+                document.querySelectorAll('.tab-panel').forEach(p => {
+                    p.classList.toggle('active', p.id === 'panel-' + panel);
+                });
+            });
+        });
+        syncYasNav('overview');
+
+        (function initYasChrome() {
+            const yasImg = el('yasLogoImg');
+            const yasFb = el('yasLogoFallback');
+            if (yasImg && yasFb) {
+                yasImg.addEventListener('error', () => {
+                    yasImg.style.display = 'none';
+                    yasFb.style.display = 'block';
+                });
+            }
+            const menuBtn = el('yasMenuBtn');
+            const siteHeader = el('yasSiteHeader');
+            if (menuBtn && siteHeader) {
+                menuBtn.addEventListener('click', () => {
+                    const open = siteHeader.classList.toggle('yas-nav-open');
+                    menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+                });
+            }
+        })();
+
+        document.querySelectorAll('.card-collapse').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const target = el(btn.dataset.toggle);
+                if (target) {
+                    target.classList.toggle('panel-collapsed');
+                    btn.classList.toggle('collapsed');
+                }
+            });
+        });
+
+        addEv(el('btnRecon'), 'click', fetchRecon);
+        addEv(el('btnCopyLogPath'), 'click', () => {
+            const lp = (lastData && lastData.log_file) || '';
+            if (lp) {
+                navigator.clipboard.writeText(lp).then(() => { el('footerStatus').textContent = 'Log path copied'; });
+            }
+        });
+        addEv(el('btnCopyLog'), 'click', () => {
+            const lines = (lastData && lastData.activity_log || []).slice().reverse();
+            const text = lines.map(a => {
+                const ts = a.timestamp ? new Date(a.timestamp).toISOString() : '';
+                return [ts, a.level || 'INFO', a.message || ''].join(' ').trim();
+            }).join('\n');
+            navigator.clipboard.writeText(text || 'No log').then(() => { el('footerStatus').textContent = 'Log copied'; });
+        });
+
+        document.querySelectorAll('.tab[data-log]').forEach(t => {
+            t.addEventListener('click', () => {
+                document.querySelectorAll('.tab[data-log]').forEach(x => x.classList.remove('active'));
+                t.classList.add('active');
+                logFilter = t.dataset.log;
+                if (lastData) renderLog(lastData);
+            });
+        });
+
+        document.querySelectorAll('.tab[data-issue]').forEach(t => {
+            t.addEventListener('click', () => {
+                document.querySelectorAll('.tab[data-issue]').forEach(x => x.classList.remove('active'));
+                t.classList.add('active');
+                issueFilter = t.dataset.issue;
+                if (lastData) renderIssues(lastData);
+            });
+        });
+
+        document.querySelectorAll('.catalog-row').forEach(row => {
+            row.addEventListener('click', () => {
+                const filter = row.dataset.filter;
+                if (!filter) return;
+                document.querySelectorAll('.tab[data-issue]').forEach(x => x.classList.remove('active'));
+                const tab = document.querySelector('.tab[data-issue="' + filter + '"]');
+                if (tab) { tab.classList.add('active'); issueFilter = filter; }
+                else { document.querySelector('.tab[data-issue="all"]').classList.add('active'); issueFilter = 'all'; }
+                if (lastData) renderIssues(lastData);
+                el('issueList').scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+
+        const issueSearchEl = el('issueSearch');
+        if (issueSearchEl) issueSearchEl.addEventListener('input', () => lastData && renderIssues(lastData));
+        const fileSearchEl = el('fileSearch');
+        if (fileSearchEl) fileSearchEl.addEventListener('input', () => lastData && renderFileHistory(lastData));
+        const logSearchEl = el('logSearch');
+        if (logSearchEl) logSearchEl.addEventListener('input', () => lastData && renderLog(lastData));
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'r' || e.key === 'R') { if (!e.ctrlKey && !e.metaKey) { e.preventDefault(); fetchStats(); } }
+            if (e.key === 'f' || e.key === 'F') { if (!e.ctrlKey && !e.metaKey) { e.preventDefault(); const is = el('issueSearch'); if (is) is.focus(); } }
+        });
+
+        initTheme();
+        fetchStats();
+        fetchRecon();
+        setInterval(fetchStats, 3000);
+        setInterval(fetchRecon, 60000);
+    </script>
+</body>
+</html>
